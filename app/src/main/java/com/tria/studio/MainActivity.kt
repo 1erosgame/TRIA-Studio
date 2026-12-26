@@ -28,9 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF101214)
-private val Panel = Color(0xFF1B2023)
-private val Teal = Color(0xFF00C4B4)
+private val Bg = Color(0xFF050505)
+private val Panel = Color(0xFF151515)
+private val Teal = Color(0xFFFF1738)
+private val Blue = Color(0xFF2868FF)
 private val Muted = Color(0xFF899397)
 
 class MainActivity : ComponentActivity() {
@@ -50,10 +51,15 @@ fun TriaApp() {
     MaterialTheme(colorScheme = darkColorScheme(primary = Teal, background = Bg, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("TRIA", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                Text(" STUDIO", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("T", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text("R", color = Teal, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text("I", color = Blue, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text("A", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                }
+                Text(" STUDIO", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
-                Text("Exportar", color = Color.White, modifier = Modifier.background(Color(0xFFE34C55), RoundedCornerShape(7.dp)).clickable { }.padding(horizontal = 13.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Exportar", color = Color.White, modifier = Modifier.background(Color(0xFFFF1738), RoundedCornerShape(7.dp)).clickable { }.padding(horizontal = 13.dp, vertical = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf("Estudio", "Efectos", "Mixer", "Sonidos").forEach { tab ->
@@ -120,7 +126,7 @@ fun TriaApp() {
                 Text("120 BPM", color = Muted, fontSize = 10.sp)
                 IconButton(onClick = { playing = false }, modifier = Modifier.size(38.dp)) { Icon(Icons.Default.Stop, null, tint = Color.White) }
                 Box(Modifier.size(42.dp).background(Color(0xFFE34C55), CircleShape).clickable { }.padding(10.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Mic, null, tint = Color.White) }
-                IconButton(onClick = { playing = !playing }, modifier = Modifier.size(42.dp)) { Icon(Icons.Default.PlayArrow, null, tint = Teal, modifier = Modifier.size(30.dp)) }
+                Box(Modifier.size(42.dp).background(Color.White, CircleShape).clickable { playing = !playing }, contentAlignment = Alignment.Center) { Icon(Icons.Default.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(30.dp)) }
             }
         }
         if (addDialog) {
