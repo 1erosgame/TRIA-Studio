@@ -78,18 +78,6 @@ private fun TriaApp() {
                 Spacer(Modifier.weight(1f))
                 Text("120", color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(" BPM", color = Grey, fontSize = 9.sp)
-                Spacer(Modifier.width(10.dp))
-                TransportButton("■", false) { playing = false; recording = false }
-                Spacer(Modifier.width(6.dp))
-                TransportButton("●", recording) { recording = !recording; playing = false }
-                Spacer(Modifier.width(6.dp))
-                Box(
-                    Modifier.size(36.dp).background(if (playing) Blue else Color(0xFF252A36), CircleShape)
-                        .clickable { playing = !playing; recording = false },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.PlayArrow, null, tint = White, modifier = Modifier.size(23.dp))
-                }
             }
 
             Row(
@@ -130,7 +118,7 @@ private fun TriaApp() {
                 }
 
                 // Fixed track-name column + independently scrollable beat timeline.
-                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 2.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
                     Column(Modifier.width(112.dp)) {
                         Box(
                             Modifier.fillMaxWidth().height(34.dp).background(SurfaceRaised, RoundedCornerShape(topStart = 9.dp)),
@@ -201,7 +189,7 @@ private fun TriaApp() {
                     }
                 }
             } else {
-                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp)) {
                     Text(selectedTab.uppercase(), color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(10.dp))
                     Box(Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
@@ -215,6 +203,33 @@ private fun TriaApp() {
                             color = Grey, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp)
                         )
                     }
+                }
+            }
+
+            // Bottom transport bar, fixed like a mobile DAW.
+            Row(
+                Modifier.fillMaxWidth().height(72.dp).background(Color(0xFF101219))
+                    .border(1.dp, Line).padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                TransportButton("■", false) { playing = false; recording = false }
+                Spacer(Modifier.width(28.dp))
+                Box(
+                    Modifier.size(52.dp).background(if (recording) Color(0xFF4A1D2A) else SurfaceRaised, CircleShape)
+                        .border(1.dp, Red.copy(alpha = .8f), CircleShape)
+                        .clickable { recording = !recording; playing = false },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(Modifier.size(18.dp).background(Red, CircleShape))
+                }
+                Spacer(Modifier.width(28.dp))
+                Box(
+                    Modifier.size(46.dp).background(if (playing) Blue else SurfaceRaised, CircleShape)
+                        .clickable { playing = !playing; recording = false },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.PlayArrow, null, tint = White, modifier = Modifier.size(27.dp))
                 }
             }
         }
