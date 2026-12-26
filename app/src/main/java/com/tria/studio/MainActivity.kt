@@ -36,9 +36,9 @@ private val Raised = Color(0xFF1A1A1A)
 private val Stroke = Color(0xFF303030)
 private val White = Color(0xFFF7F7F7)
 private val Muted = Color(0xFF929292)
-private val Red = Color(0xFFFF1738)
-private val Blue = Color(0xFF3478FF)
-private val Purple = Color(0xFF9D65E8)
+private val Red = Color(0xFFA52C35)
+private val Blue = Color(0xFF70417F)
+private val Purple = Color(0xFF70417F)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +56,7 @@ private fun TriaApp() {
     var recording by remember { mutableStateOf(false) }
     var tempo by remember { mutableStateOf("120") }
 
-    MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Black, surface = Panel)) {
+    MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
