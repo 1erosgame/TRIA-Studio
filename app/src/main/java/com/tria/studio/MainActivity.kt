@@ -263,7 +263,7 @@ private fun TransportButton(label: String, active: Boolean, onClick: () -> Unit)
 
 @Composable
 private fun TimelineGrid(modifier: Modifier = Modifier) {
-    Canvas(modifier.horizontalScroll(rememberScrollState()).width(24 * 76.dp).fillMaxHeight()) {
+    Canvas(modifier.horizontalScroll(rememberScrollState()).width(1824.dp).fillMaxHeight()) {
         val step = 76.dp.toPx()
         for (i in 0..24) {
             val x = i * step
