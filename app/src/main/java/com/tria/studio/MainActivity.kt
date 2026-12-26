@@ -14,13 +14,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,18 +25,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Black = Color(0xFF08090D)
-private val SurfaceDark = Color(0xFF11131A)
-private val SurfaceRaised = Color(0xFF191C25)
-private val Line = Color(0xFF292D39)
-private val White = Color(0xFFF4F5F8)
-private val Grey = Color(0xFF858B9A)
-private val Red = Color(0xFFFF294D)
+private val Black = Color(0xFF050505)
+private val Panel = Color(0xFF101010)
+private val Raised = Color(0xFF1A1A1A)
+private val Stroke = Color(0xFF303030)
+private val White = Color(0xFFF7F7F7)
+private val Muted = Color(0xFF929292)
+private val Red = Color(0xFFFF1738)
 private val Blue = Color(0xFF3478FF)
+private val Purple = Color(0xFF9D65E8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,228 +49,258 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun TriaApp() {
     var tracks by remember { mutableStateOf(listOf<String>()) }
+    var selectedTrack by remember { mutableStateOf<String?>(null) }
     var showAdd by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf("Playlist") }
     var playing by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
+    var tempo by remember { mutableStateOf("120") }
 
-    MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Black, surface = SurfaceDark)) {
-        Column(
-            Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()
-        ) {
-            // Brand and transport: one TRIA mark only.
-            Row(
-                Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Canvas(Modifier.size(width = 27.dp, height = 29.dp)) {
-                    val h = size.height
-                    val w = size.width
-                    drawLine(Color(0xFFF5F6FA), Offset(w * .10f, h * .58f), Offset(w * .62f, h * .08f), strokeWidth = 4.dp.toPx())
-                    drawLine(Red, Offset(w * .34f, h * .58f), Offset(w * .86f, h * .08f), strokeWidth = 4.dp.toPx())
-                    drawLine(Blue, Offset(w * .58f, h * .58f), Offset(w * 1.10f, h * .08f), strokeWidth = 4.dp.toPx())
-                }
-                Spacer(Modifier.width(6.dp))
-                Text("TRIA", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Text(" STUDIO", color = Grey, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Spacer(Modifier.weight(1f))
-                Text("120", color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(" BPM", color = Grey, fontSize = 9.sp)
-            }
-
-            Row(
-                Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 9.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                listOf("Playlist", "Piano Roll", "Mixer", "Efectos", "Sonidos").forEach { tab ->
-                    val active = selectedTab == tab
-                    Box(
-                        Modifier.weight(1f).fillMaxHeight()
-                            .background(if (active) Color(0xFF30202A) else SurfaceRaised, RoundedCornerShape(9.dp))
-                            .border(if (active) 1.dp else 0.dp, if (active) Red.copy(alpha = .75f) else Color.Transparent, RoundedCornerShape(9.dp))
-                            .clickable { selectedTab = tab },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(tab, color = if (active) White else Grey, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-
-            if (selectedTab == "Playlist") {
+    MaterialTheme(colorScheme = darkColorScheme(primary = Red, background = Black, surface = Panel)) {
+        Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
+            if (selectedTrack == null) {
+                // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
-                    Modifier.fillMaxWidth().height(43.dp).padding(start = 9.dp, end = 10.dp),
+                    Modifier.fillMaxWidth().height(54.dp).background(Panel).padding(horizontal = 13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("PISTAS", color = Grey, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("  " + tracks.size, color = White, fontSize = 10.sp)
+                    Text("‹", color = White, fontSize = 34.sp)
                     Spacer(Modifier.weight(1f))
-                    Row(
-                        Modifier.background(Color(0xFF35202A), RoundedCornerShape(9.dp))
-                            .clickable { showAdd = true }.padding(horizontal = 11.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Add, null, tint = Red, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Agregar", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("↶", color = Muted, fontSize = 26.sp)
+                    Spacer(Modifier.width(22.dp))
+                    Text("↷", color = Muted, fontSize = 26.sp)
+                    Spacer(Modifier.width(20.dp))
+                    Text("⋮", color = Muted, fontSize = 24.sp)
+                    Spacer(Modifier.width(16.dp))
+                    Box(Modifier.height(40.dp).background(Red, RoundedCornerShape(10.dp)).clickable { }.padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
+                        Text("Exportar", color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                        Text("♙", color = Muted, fontSize = 21.sp)
                     }
                 }
 
-                // Fixed track-name column + independently scrollable beat timeline.
-                Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)) {
-                    Column(Modifier.width(112.dp)) {
-                        Box(
-                            Modifier.fillMaxWidth().height(34.dp).background(SurfaceRaised, RoundedCornerShape(topStart = 9.dp)),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Text("  CANAL", color = Grey, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Row(Modifier.fillMaxWidth().height(49.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.width(148.dp).fillMaxHeight().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ToolChip("‹")
+                        ToolChip("▦", true)
+                        ToolChip("1.0×", false, true)
+                    }
+                    Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                        for (bar in 0..12) {
+                            Column(Modifier.width(76.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
+                                Text(if (bar == 0) "0:00" else "0:" + (bar * 15).toString().padStart(2, '0'), color = Muted, fontSize = 10.sp, modifier = Modifier.padding(start = 4.dp, bottom = 5.dp))
+                                Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+                                    drawLine(Stroke, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+                                    drawLine(Stroke, Offset(1f, 0f), Offset(1f, size.height), 1.dp.toPx())
+                                }
+                            }
                         }
+                    }
+                }
+
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(Modifier.width(148.dp).fillMaxHeight().background(Panel)) {
                         if (tracks.isEmpty()) {
-                            Box(
-                                Modifier.fillMaxSize().background(SurfaceDark, RoundedCornerShape(bottomStart = 9.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Sin pistas", color = Grey, fontSize = 10.sp, textAlign = TextAlign.Center)
+                            Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) {
+                                Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
-                            LazyColumn(Modifier.fillMaxSize().background(SurfaceDark, RoundedCornerShape(bottomStart = 9.dp))) {
+                            LazyColumn(Modifier.fillMaxSize()) {
                                 itemsIndexed(tracks) { index, name ->
-                                    Row(
-                                        Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Line).padding(horizontal = 7.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    Column(
+                                        Modifier.fillMaxWidth().height(112.dp).border(.5.dp, Stroke)
+                                            .clickable { selectedTrack = name }.padding(9.dp)
                                     ) {
-                                        Box(Modifier.width(3.dp).height(35.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
-                                        Spacer(Modifier.width(6.dp))
-                                        Column {
-                                            Text(name, color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                            Text("M   S   FX", color = Grey, fontSize = 8.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
+                                            Spacer(Modifier.width(7.dp))
+                                            Text(name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        Spacer(Modifier.height(10.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            TrackMiniButton("M")
+                                            TrackMiniButton("S")
+                                            TrackMiniButton("•••")
                                         }
                                     }
                                 }
                             }
                         }
                     }
-
-                    Column(Modifier.weight(1f)) {
-                        Row(
-                            Modifier.fillMaxWidth().height(34.dp).background(SurfaceRaised, RoundedCornerShape(topEnd = 9.dp))
-                                .horizontalScroll(rememberScrollState()),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            for (bar in 1..24) {
-                                Box(Modifier.width(76.dp).fillMaxHeight().border(.5.dp, Line), contentAlignment = Alignment.CenterStart) {
-                                    Text("  " + bar, color = Grey, fontSize = 9.sp, fontWeight = FontWeight.Medium)
-                                }
-                            }
-                        }
+                    Box(Modifier.weight(1f).fillMaxHeight().background(Black)) {
                         if (tracks.isEmpty()) {
-                            Box(Modifier.fillMaxSize().background(SurfaceDark, RoundedCornerShape(bottomEnd = 9.dp))) {
-                                TimelineGrid(Modifier.fillMaxSize())
-                                Column(
-                                    Modifier.align(Alignment.Center).padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(Icons.Default.GraphicEq, null, tint = Grey, modifier = Modifier.size(26.dp))
-                                    Spacer(Modifier.height(7.dp))
-                                    Text("Playlist vacía", color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("Agregá pistas para empezar tu proyecto", color = Grey, fontSize = 9.sp, textAlign = TextAlign.Center)
-                                }
+                            TimelineGrid(Modifier.fillMaxSize())
+                            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
                             }
                         } else {
-                            LazyColumn(Modifier.fillMaxSize().background(SurfaceDark, RoundedCornerShape(bottomEnd = 9.dp))) {
-                                itemsIndexed(tracks) { index, _ ->
-                                    Box(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Line)) {
+                            LazyColumn(Modifier.fillMaxSize()) {
+                                itemsIndexed(tracks) { index, name ->
+                                    Box(
+                                        Modifier.fillMaxWidth().height(112.dp).border(.5.dp, Stroke)
+                                            .clickable { selectedTrack = name }
+                                    ) {
                                         TimelineGrid(Modifier.fillMaxSize())
                                     }
                                 }
                             }
                         }
+                        // Playhead line like the reference timeline.
+                        Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
                     }
                 }
-            } else {
-                Column(Modifier.weight(1f).fillMaxWidth().padding(16.dp)) {
-                    Text(selectedTab.uppercase(), color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Box(Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Text(
-                            when (selectedTab) {
-                                "Piano Roll" -> "Elegí o agregá un instrumento para abrir el piano roll."
-                                "Mixer" -> "Los canales y el master aparecerán en esta consola."
-                                "Efectos" -> "Seleccioná una pista para trabajar con sus efectos."
-                                else -> "Biblioteca de instrumentos, beats y samples."
-                            },
-                            color = Grey, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp)
-                        )
+
+                Row(
+                    Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 11.dp, vertical = 6.dp)
+                        .background(Panel, RoundedCornerShape(11.dp)).border(1.dp, Stroke, RoundedCornerShape(11.dp)),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(Modifier.weight(1f).fillMaxHeight().clickable { showAdd = true }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Add, null, tint = Muted, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("Añadir pista o grupo", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
+                    Box(Modifier.width(1.dp).height(30.dp).background(Stroke))
+                    Row(Modifier.clickable { showAdd = true }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("♫", color = White, fontSize = 18.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Importar", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text("ⓘ", color = Muted, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 10.dp))
                 }
-            }
 
-            // Bottom transport bar, fixed like a mobile DAW.
-            Row(
-                Modifier.fillMaxWidth().height(72.dp).background(Color(0xFF101219))
-                    .border(1.dp, Line).padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                TransportButton("■", false) { playing = false; recording = false }
-                Spacer(Modifier.width(28.dp))
-                Box(
-                    Modifier.size(52.dp).background(if (recording) Color(0xFF4A1D2A) else SurfaceRaised, CircleShape)
-                        .border(1.dp, Red.copy(alpha = .8f), CircleShape)
-                        .clickable { recording = !recording; playing = false },
-                    contentAlignment = Alignment.Center
+                Row(
+                    Modifier.fillMaxWidth().height(130.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 11.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(18.dp).background(Red, CircleShape))
-                }
-                Spacer(Modifier.width(28.dp))
-                Box(
-                    Modifier.size(46.dp).background(if (playing) Blue else SurfaceRaised, CircleShape)
-                        .clickable { playing = !playing; recording = false },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.PlayArrow, null, tint = White, modifier = Modifier.size(27.dp))
-                }
-            }
-        }
-
-        if (showAdd) {
-            AlertDialog(
-                onDismissRequest = { showAdd = false },
-                containerColor = SurfaceRaised,
-                title = { Text("Agregar a la playlist", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf("Audio / Voz", "Instrumento", "Drum Machine", "Sample", "Pista vacía").forEachIndexed { index, item ->
-                            Row(
-                                Modifier.fillMaxWidth().background(SurfaceDark, RoundedCornerShape(9.dp))
-                                    .clickable {
-                                        tracks = tracks + item
-                                        showAdd = false
-                                    }.padding(horizontal = 12.dp, vertical = 13.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(Modifier.size(7.dp).background(if (index % 2 == 0) Red else Blue, CircleShape))
-                                Spacer(Modifier.width(10.dp))
-                                Text(item, color = White, fontSize = 12.sp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Row(Modifier.fillMaxWidth().height(51.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("0:00.0", color = White, fontSize = 25.sp, fontWeight = FontWeight.Light)
+                            Spacer(Modifier.weight(1f))
+                            Text("NUEVO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.weight(1f).height(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                                Text("Auto Mix", color = White, fontSize = 11.sp)
+                            }
+                            Box(Modifier.weight(1f).height(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                                Text("Artistas", color = White, fontSize = 11.sp)
                             }
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showAdd = false }) { Text("Cerrar", color = Red) }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(48.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)).clickable { playing = false; recording = false }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(15.dp).background(White, RoundedCornerShape(2.dp)))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(67.dp).border(2.dp, Red.copy(alpha = .75f), CircleShape).padding(6.dp).background(Black, CircleShape).clickable { recording = !recording; playing = false }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(39.dp).background(Red, CircleShape))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(53.dp).background(White, RoundedCornerShape(11.dp)).clickable { playing = !playing; recording = false }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.PlayArrow, null, tint = Black, modifier = Modifier.size(34.dp))
+                    }
                 }
-            )
+            } else {
+                // Dedicated track editor screen opens when a track row is tapped.
+                Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.ArrowBack, "Volver", tint = White, modifier = Modifier.clickable { selectedTrack = null })
+                    Spacer(Modifier.width(15.dp))
+                    Column {
+                        Text(selectedTrack ?: "", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("EDICIÓN DE PISTA", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                    }
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(14.dp)) {
+                    Text("PROCESAMIENTO DE VOZ", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Spacer(Modifier.height(10.dp))
+                    EditorOption("TRIA Tune", "Afinación vocal y corrección de tono", Red)
+                    EditorOption("Ecualizador", "Control de graves, medios y agudos", Blue)
+                    EditorOption("Reverb", "Espacio y profundidad")
+                    EditorOption("Delay", "Eco y repetición")
+                    EditorOption("Compresor", "Dinámica y nivel")
+                    EditorOption("Noise Reduction", "Reducción de ruido de fondo")
+                    Spacer(Modifier.height(16.dp))
+                    Text("CONTROLES DE PISTA", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TrackMiniButton("M")
+                        TrackMiniButton("S")
+                        TrackMiniButton("FX")
+                    }
+                }
+                Row(Modifier.fillMaxWidth().height(72.dp).background(Panel), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    TransportControls(playing, recording, { playing = false; recording = false }, { recording = !recording; playing = false }, { playing = !playing; recording = false })
+                }
+            }
+
+            if (showAdd) {
+                AlertDialog(
+                    onDismissRequest = { showAdd = false },
+                    containerColor = Raised,
+                    title = { Text("Añadir a la playlist", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("Voz / Grabación", "Beat / Audio", "Instrumento", "Drum Machine", "Sample", "Pista vacía").forEachIndexed { index, item ->
+                                Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(9.dp)).clickable {
+                                    tracks = tracks + item
+                                    showAdd = false
+                                }.padding(horizontal = 12.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(7.dp).background(if (index % 2 == 0) Red else Blue, CircleShape))
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(item, color = White, fontSize = 12.sp)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showAdd = false }) { Text("Cerrar", color = Red) } }
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun TransportButton(label: String, active: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(34.dp).background(if (active) Color(0xFF4A1D2A) else SurfaceRaised, CircleShape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, color = if (active) Red else White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+private fun ToolChip(label: String, selected: Boolean = false, red: Boolean = false) {
+    Box(Modifier.size(width = 39.dp, height = 34.dp).background(if (selected) Red else Raised, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
+        Text(label, color = if (red) Red else White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun TrackMiniButton(label: String) {
+    Box(Modifier.size(width = 38.dp, height = 34.dp).background(Raised, RoundedCornerShape(6.dp)).border(1.dp, Stroke, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+        Text(label, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun EditorOption(title: String, subtitle: String, accent: Color = Stroke) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).background(Panel, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)).padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(4.dp).height(38.dp).background(accent, RoundedCornerShape(3.dp)))
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, color = Muted, fontSize = 10.sp)
+        }
+        Text("›", color = White, fontSize = 23.sp)
+    }
+}
+
+@Composable
+private fun TransportControls(playing: Boolean, recording: Boolean, stop: () -> Unit, record: () -> Unit, play: () -> Unit) {
+    Box(Modifier.size(48.dp).background(Raised, RoundedCornerShape(10.dp)).clickable { stop() }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(15.dp).background(White, RoundedCornerShape(2.dp)))
+    }
+    Spacer(Modifier.width(10.dp))
+    Box(Modifier.size(64.dp).border(2.dp, Red, CircleShape).padding(6.dp).background(Black, CircleShape).clickable { record() }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(38.dp).background(Red, CircleShape))
+    }
+    Spacer(Modifier.width(10.dp))
+    Box(Modifier.size(52.dp).background(White, RoundedCornerShape(10.dp)).clickable { play() }, contentAlignment = Alignment.Center) {
+        Icon(Icons.Default.PlayArrow, null, tint = Black, modifier = Modifier.size(33.dp))
     }
 }
 
@@ -282,7 +310,7 @@ private fun TimelineGrid(modifier: Modifier = Modifier) {
         val step = 76.dp.toPx()
         for (i in 0..24) {
             val x = i * step
-            drawLine(color = Line, start = Offset(x, 0f), end = Offset(x, size.height), strokeWidth = if (i % 4 == 0) 1.5f else .7f)
+            drawLine(Stroke, Offset(x, 0f), Offset(x, size.height), if (i % 4 == 0) 1.4f else .65f)
         }
     }
 }
