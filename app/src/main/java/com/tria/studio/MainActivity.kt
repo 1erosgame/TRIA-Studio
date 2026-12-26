@@ -65,6 +65,14 @@ private fun TriaApp() {
                 Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Canvas(Modifier.size(width = 27.dp, height = 29.dp)) {
+                    val h = size.height
+                    val w = size.width
+                    drawLine(Color(0xFFF5F6FA), Offset(w * .10f, h * .58f), Offset(w * .62f, h * .08f), strokeWidth = 4.dp.toPx())
+                    drawLine(Red, Offset(w * .34f, h * .58f), Offset(w * .86f, h * .08f), strokeWidth = 4.dp.toPx())
+                    drawLine(Blue, Offset(w * .58f, h * .58f), Offset(w * 1.10f, h * .08f), strokeWidth = 4.dp.toPx())
+                }
+                Spacer(Modifier.width(6.dp))
                 Text("TRIA", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 Text(" STUDIO", color = Grey, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.weight(1f))
