@@ -97,6 +97,8 @@ private fun TriaApp() {
     }
     var tempo by remember { mutableStateOf("120") }
     var showBpmDialog by remember { mutableStateOf(false) }
+    var metronomeEnabled by remember { mutableStateOf(false) }
+    var loopEnabled by remember { mutableStateOf(false) }
     var sessionView by remember { mutableStateOf(false) }
     var selectedSessionClip by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var showProjectMenu by remember { mutableStateOf(false) }
@@ -115,23 +117,23 @@ private fun TriaApp() {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
-                    Modifier.fillMaxWidth().height(38.dp).background(Panel).padding(horizontal = 10.dp),
+                    Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF242424)).padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("‹", color = White, fontSize = 34.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("↶", color = Muted, fontSize = 26.sp)
+                    Text("↶", color = Muted, fontSize = 20.sp)
                     Spacer(Modifier.width(22.dp))
-                    Text("↷", color = Muted, fontSize = 26.sp)
+                    Text("↷", color = Muted, fontSize = 20.sp)
                     Spacer(Modifier.width(12.dp))
 
                     Spacer(Modifier.width(12.dp))
-                    Box(Modifier.height(32.dp).background(Raised, RoundedCornerShape(6.dp)).border(1.dp, Stroke, RoundedCornerShape(6.dp)).clickable { showAdd = true }.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.height(27.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showAdd = true }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                         Text("+ PISTA", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(7.dp))
                     Box {
-                        Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(32.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
                             Text("⌄", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                         }
                         DropdownMenu(expanded = showProjectMenu, onDismissRequest = { showProjectMenu = false }, modifier = Modifier.background(Raised)) {
@@ -141,7 +143,7 @@ private fun TriaApp() {
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(32.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
                         Text("♙", color = Muted, fontSize = 21.sp)
                     }
                 }
@@ -265,11 +267,11 @@ private fun TriaApp() {
                 }
 
                     Row(
-                    Modifier.fillMaxWidth().height(66.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().height(54.dp).background(Color(0xFF242424)).border(1.dp, Stroke).padding(horizontal = 6.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(Modifier.fillMaxWidth().height(27.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                        Row(Modifier.fillMaxWidth().height(31.dp).background(Black, RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(String.format(java.util.Locale.US, "%d:%04.1f", (playheadSeconds / 60).toInt(), playheadSeconds % 60f), color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
                             Spacer(Modifier.weight(1f))
                             Box(Modifier.background(Raised, RoundedCornerShape(5.dp)).border(1.dp, Stroke, RoundedCornerShape(5.dp)).clickable { showBpmDialog = true }.padding(horizontal = 9.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
@@ -278,26 +280,23 @@ private fun TriaApp() {
                             Spacer(Modifier.width(8.dp))
                             Text("NUEVO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.weight(1f).height(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                                Text("Auto Mix", color = White, fontSize = 11.sp)
-                            }
-                            Box(Modifier.weight(1f).height(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                                Text("Artistas", color = White, fontSize = 11.sp)
-                            }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CompactTransportButton("TAP") { showBpmDialog = true }
+                            CompactTransportButton("MET") { metronomeEnabled = !metronomeEnabled }
+                            CompactTransportButton("LOOP") { loopEnabled = !loopEnabled }
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(48.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)).clickable { playing = false; recording = false; playheadSeconds = 0f }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(38.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { playing = false; recording = false; playheadSeconds = 0f }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(15.dp).background(White, RoundedCornerShape(2.dp)))
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(67.dp).border(2.dp, Red.copy(alpha = .75f), CircleShape).padding(6.dp).background(Black, CircleShape).clickable { recording = !recording; playing = false }, contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(39.dp).background(Red, CircleShape))
+                    Box(Modifier.size(48.dp).border(1.5.dp, Red.copy(alpha = .85f), RoundedCornerShape(3.dp)).padding(4.dp).background(Black, RoundedCornerShape(2.dp)).clickable { recording = !recording; playing = false }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(23.dp).background(Red, RoundedCornerShape(2.dp)))
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(53.dp).background(White, RoundedCornerShape(11.dp)).clickable { playing = !playing; recording = false }, contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.PlayArrow, null, tint = Black, modifier = Modifier.size(34.dp))
+                    Box(Modifier.size(42.dp).background(White, RoundedCornerShape(3.dp)).clickable { playing = !playing; recording = false }, contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.PlayArrow, null, tint = Black, modifier = Modifier.size(27.dp))
                     }
                 }
             } else {
@@ -605,6 +604,18 @@ private fun SessionGrid(
 private fun ToolChip(label: String, selected: Boolean = false, red: Boolean = false, onClick: () -> Unit = {}) {
     Box(Modifier.size(width = 39.dp, height = 34.dp).background(if (selected) Red else Raised, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).clickable { onClick() }, contentAlignment = Alignment.Center) {
         Text(label, color = if (red) Red else White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun CompactTransportButton(label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.height(24.dp).background(Color(0xFF303030), RoundedCornerShape(2.dp))
+            .border(1.dp, Stroke, RoundedCornerShape(2.dp))
+            .clickable(onClick = onClick).padding(horizontal = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
     }
 }
 
