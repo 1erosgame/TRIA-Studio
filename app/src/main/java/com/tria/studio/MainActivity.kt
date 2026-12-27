@@ -355,7 +355,7 @@ private fun SessionGrid(
     onOpenTrack: (Int) -> Unit
 ) {
     val scenes = 4
-    Row(Modifier.fillMaxWidth().weight(1f).background(Black)) {
+    Row(Modifier.fillMaxSize().background(Black)) {
         Column(Modifier.width(48.dp).fillMaxHeight().background(Panel)) {
             Box(Modifier.fillMaxWidth().height(42.dp).border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("SC", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
             for (scene in 0 until scenes) Box(Modifier.fillMaxWidth().weight(1f).border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text((scene + 1).toString(), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
