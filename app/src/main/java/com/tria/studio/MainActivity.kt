@@ -160,11 +160,11 @@ private fun TriaApp() {
                 Row(Modifier.fillMaxWidth().height(30.dp).background(Panel).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("VISTA", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.width(10.dp))
-                    Row(Modifier.weight(1f).fillMaxHeight().background(Black, RoundedCornerShape(6.dp)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Purple else Color.Transparent, RoundedCornerShape(4.dp)).clickable { sessionView = true }, contentAlignment = Alignment.Center) {
+                    Row(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF202020), RoundedCornerShape(2.dp)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Purple else Color.Transparent, RoundedCornerShape(2.dp)).clickable { sessionView = true }, contentAlignment = Alignment.Center) {
                             Text("▦  SESIÓN", color = if (sessionView) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
                         }
-                        Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Purple else Color.Transparent, RoundedCornerShape(4.dp)).clickable { sessionView = false }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Purple else Color.Transparent, RoundedCornerShape(2.dp)).clickable { sessionView = false }, contentAlignment = Alignment.Center) {
                             Text("▤  ARREGLO", color = if (!sessionView) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
                         }
                     }
@@ -614,27 +614,35 @@ private fun SessionGrid(
 
 @Composable
 private fun ToolChip(label: String, selected: Boolean = false, red: Boolean = false, onClick: () -> Unit = {}) {
-    Box(Modifier.size(width = 39.dp, height = 34.dp).background(if (selected) Red else Raised, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).clickable { onClick() }, contentAlignment = Alignment.Center) {
-        Text(label, color = if (red) Red else White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    val shape = RoundedCornerShape(2.dp)
+    Box(Modifier.size(width = 34.dp, height = 29.dp)
+        .background(if (selected) Purple.copy(alpha = .22f) else Raised, shape)
+        .border(1.dp, if (selected) Purple else Stroke, shape)
+        .clickable { onClick() }, contentAlignment = Alignment.Center) {
+        Text(label, color = if (red) Red else if (selected) Purple else White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 private fun CompactTransportButton(label: String, active: Boolean = false, onClick: () -> Unit) {
-    Box(
-        Modifier.height(24.dp).background(if (active) Color(0xFF5A3A20) else Color(0xFF353535), RoundedCornerShape(2.dp))
-            .border(1.dp, if (active) Purple else Stroke, RoundedCornerShape(2.dp))
-            .clickable(onClick = onClick).padding(horizontal = 9.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, color = White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+    val shape = RoundedCornerShape(2.dp)
+    Box(Modifier.height(25.dp)
+        .background(if (active) Purple.copy(alpha = .22f) else Color(0xFF303030), shape)
+        .border(1.dp, if (active) Purple else Stroke, shape)
+        .clickable(onClick = onClick).padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center) {
+        Text(label, color = if (active) Purple else White, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
     }
 }
 
 @Composable
 private fun TrackMiniButton(label: String, active: Boolean = false, onClick: () -> Unit = {}) {
-    Box(Modifier.size(width = 38.dp, height = 34.dp).background(if (active) Red.copy(alpha = .28f) else Raised, RoundedCornerShape(6.dp)).border(1.dp, if (active) Red else Stroke, RoundedCornerShape(6.dp)).clickable { onClick() }, contentAlignment = Alignment.Center) {
-        Text(label, color = if (active) White else Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    val shape = RoundedCornerShape(2.dp)
+    Box(Modifier.size(width = 27.dp, height = 23.dp)
+        .background(if (active) Purple.copy(alpha = .22f) else Color(0xFF303030), shape)
+        .border(1.dp, if (active) Purple else Stroke, shape)
+        .clickable { onClick() }, contentAlignment = Alignment.Center) {
+        Text(label, color = if (active) Purple else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
