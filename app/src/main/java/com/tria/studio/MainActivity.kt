@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 private val Black = Color(0xFF171717)
-private val Panel = Color(0xFF353535)
-private val Raised = Color(0xFF353535)
+private val Panel = Color(0xFF252525)
+private val Raised = Color(0xFF303030)
 private val Stroke = Color(0xFF414141)
 private val White = Color(0xFFF2F2F2)
 private val Muted = Color(0xFFA0A0A0)
