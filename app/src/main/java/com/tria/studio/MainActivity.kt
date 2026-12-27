@@ -86,6 +86,7 @@ private fun TriaApp() {
     var playing by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
     var tempo by remember { mutableStateOf("120") }
+    var showBpmDialog by remember { mutableStateOf(false) }
     var sessionView by remember { mutableStateOf(false) }
     var selectedSessionClip by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var showProjectMenu by remember { mutableStateOf(false) }
@@ -261,6 +262,10 @@ private fun TriaApp() {
                         Row(Modifier.fillMaxWidth().height(27.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("0:00.0", color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
                             Spacer(Modifier.weight(1f))
+                            Box(Modifier.background(Raised, RoundedCornerShape(5.dp)).border(1.dp, Stroke, RoundedCornerShape(5.dp)).clickable { showBpmDialog = true }.padding(horizontal = 9.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+                                Text("$tempo BPM", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(8.dp))
                             Text("NUEVO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -341,6 +346,36 @@ private fun TriaApp() {
                         }
                     },
                     confirmButton = { TextButton(onClick = { menuTrackIndex = null }) { Text("Cerrar", color = Red) } }
+                )
+            }
+
+            if (showBpmDialog) {
+                AlertDialog(
+                    onDismissRequest = { showBpmDialog = false },
+                    containerColor = Raised,
+                    title = { Text("Tempo del proyecto", color = White) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Velocidad en beats por minuto (BPM)", color = Muted, fontSize = 12.sp)
+                            TextField(
+                                value = tempo,
+                                onValueChange = { value -> if (value.length <= 3 && value.all { it.isDigit() }) tempo = value },
+                                singleLine = true,
+                                label = { Text("BPM") }
+                            )
+                            Text("Rango permitido: 20–300 BPM", color = Muted, fontSize = 10.sp)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val value = tempo.toIntOrNull()
+                            if (value != null && value in 20..300) {
+                                tempo = value.toString()
+                                showBpmDialog = false
+                            }
+                        }) { Text("Aplicar", color = Red) }
+                    },
+                    dismissButton = { TextButton(onClick = { showBpmDialog = false }) { Text("Cancelar", color = Muted) } }
                 )
             }
 
