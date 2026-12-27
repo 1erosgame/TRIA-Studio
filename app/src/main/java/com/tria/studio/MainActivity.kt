@@ -76,6 +76,8 @@ private fun TriaApp() {
     var tempo by remember { mutableStateOf("120") }
     var sessionView by remember { mutableStateOf(false) }
     var selectedSessionClip by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var showProjectMenu by remember { mutableStateOf(false) }
+    var showExportInfo by remember { mutableStateOf(false) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
@@ -112,10 +114,15 @@ private fun TriaApp() {
                             }
                         })
                     Spacer(Modifier.width(12.dp))
-                    Text("⋮", color = Muted, fontSize = 24.sp, modifier = Modifier.clickable { menuTrackIndex = selectedClip?.first ?: tracks.indices.firstOrNull() })
-                    Spacer(Modifier.width(16.dp))
-                    Box(Modifier.height(40.dp).background(Red, RoundedCornerShape(10.dp)).clickable { }.padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
-                        Text("Exportar", color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Box {
+                        Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
+                            Text("⌄", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        }
+                        DropdownMenu(expanded = showProjectMenu, onDismissRequest = { showProjectMenu = false }, modifier = Modifier.background(Raised)) {
+                            DropdownMenuItem(text = { Text("Importar audio", color = White) }, onClick = { showProjectMenu = false; showAdd = true })
+                            DropdownMenuItem(text = { Text("Exportar audio", color = White) }, onClick = { showProjectMenu = false; showExportInfo = true })
+                            DropdownMenuItem(text = { Text("Opciones del proyecto", color = White) }, onClick = { showProjectMenu = false })
+                        }
                     }
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
@@ -123,12 +130,17 @@ private fun TriaApp() {
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().height(31.dp).background(Black).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("VISTA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(9.dp))
-                    Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = true }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("SESIÓN", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
-                    Spacer(Modifier.width(6.dp))
-                    Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = false }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("ARREGLO", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                Row(Modifier.fillMaxWidth().height(30.dp).background(Panel).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("VISTA", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Row(Modifier.weight(1f).fillMaxHeight().background(Black, RoundedCornerShape(6.dp)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Purple else Color.Transparent, RoundedCornerShape(4.dp)).clickable { sessionView = true }, contentAlignment = Alignment.Center) {
+                            Text("▦  SESIÓN", color = if (sessionView) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
+                        }
+                        Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Purple else Color.Transparent, RoundedCornerShape(4.dp)).clickable { sessionView = false }, contentAlignment = Alignment.Center) {
+                            Text("▤  ARREGLO", color = if (!sessionView) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
+                        }
+                    }
                 }
 
                 Row(Modifier.fillMaxWidth().height(32.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
@@ -240,21 +252,7 @@ private fun TriaApp() {
                         .background(Panel, RoundedCornerShape(11.dp)).border(1.dp, Stroke, RoundedCornerShape(11.dp)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(Modifier.weight(1f).fillMaxHeight().clickable { showAdd = true }.padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Add, null, tint = Muted, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(7.dp))
-                        Text("Añadir pista o grupo", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    }
-                    Box(Modifier.width(1.dp).height(30.dp).background(Stroke))
-                    Row(Modifier.clickable { showAdd = true }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("♫", color = White, fontSize = 18.sp)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Importar", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    Text("ⓘ", color = Muted, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 10.dp))
-                }
-
-                Row(
+                    Row(
                     Modifier.fillMaxWidth().height(66.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -345,6 +343,16 @@ private fun TriaApp() {
                 )
             }
 
+            if (showExportInfo) {
+                AlertDialog(
+                    onDismissRequest = { showExportInfo = false },
+                    containerColor = Raised,
+                    title = { Text("Exportar audio", color = White) },
+                    text = { Text("La opción ya está ubicada en el menú del proyecto. La exportación de audio todavía necesita conectarse al motor de audio.", color = Muted) },
+                    confirmButton = { TextButton(onClick = { showExportInfo = false }) { Text("Entendido", color = Red) } }
+                )
+            }
+
             if (showAdd) {
                 AlertDialog(
                     onDismissRequest = { showAdd = false },
@@ -376,6 +384,7 @@ private fun TriaApp() {
 private fun BrowserPanel(onAdd: (String, String) -> Unit) {
     var category by remember { mutableStateOf("SONIDOS") }
     var selectedItem by remember { mutableStateOf("808 Bass") }
+    var expanded by remember { mutableStateOf(true) }
     val categories = listOf("SONIDOS", "DRUMS", "INSTR.", "EFECTOS")
     val items = when (category) {
         "DRUMS" -> listOf("808 Kick", "Deep Snare", "Closed Hat", "Open Hat", "Percussion", "Drum Rack")
@@ -383,36 +392,50 @@ private fun BrowserPanel(onAdd: (String, String) -> Unit) {
         "EFECTOS" -> listOf("TRIA Tune", "EQ Eight", "Reverb", "Delay", "Compressor", "Noise Reduction")
         else -> listOf("808 Bass", "Deep Kick", "Vocal Chop", "Atmosphere", "Piano Loop", "Guitar Loop")
     }
-    Column(Modifier.width(126.dp).fillMaxHeight().background(Panel).border(1.dp, Stroke)) {
-        Column(Modifier.fillMaxWidth().height(42.dp).background(Black).padding(horizontal = 9.dp), verticalArrangement = Arrangement.Center) {
-            Text("TRIA", color = White, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-            Text("BROWSER", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
-        }
-        categories.forEach { item ->
-            Box(Modifier.fillMaxWidth().height(30.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
-                .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
-                .padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
-                Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+    Column(Modifier.width(if (expanded) 126.dp else 34.dp).fillMaxHeight().background(Panel).border(1.dp, Stroke)) {
+        Row(Modifier.fillMaxWidth().height(34.dp).background(Black).clickable { expanded = !expanded }.padding(horizontal = if (expanded) 9.dp else 0.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.Center) {
+            if (expanded) {
+                Column(verticalArrangement = Arrangement.Center) {
+                    Text("TRIA", color = White, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                    Text("BROWSER", color = Muted, fontSize = 7.sp, letterSpacing = 1.sp)
+                }
             }
+            Text(if (expanded) "‹" else "›", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Stroke))
-        Text("CONTENIDO", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp, top = 9.dp, bottom = 5.dp))
-        items.forEach { item ->
-            Row(Modifier.fillMaxWidth().height(29.dp).background(if (selectedItem == item) Purple.copy(alpha = .24f) else Panel)
-                .clickable { selectedItem = item }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(5.dp).background(if (category == "EFECTOS") Red else Purple, CircleShape))
-                Spacer(Modifier.width(6.dp))
-                Text(item, color = if (selectedItem == item) White else Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (expanded) {
+            categories.forEach { item ->
+                Box(Modifier.fillMaxWidth().height(29.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
+                    .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
+                    .padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+                }
             }
-        }
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.fillMaxWidth().padding(7.dp).height(34.dp).background(Purple, RoundedCornerShape(7.dp))
-            .clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
-            Text(if (category == "EFECTOS") "ABRIR FX" else "+ AÑADIR", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Stroke))
+            Text("CONTENIDO", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp, top = 8.dp, bottom = 4.dp))
+            items.forEach { item ->
+                Row(Modifier.fillMaxWidth().height(28.dp).background(if (selectedItem == item) Purple.copy(alpha = .24f) else Panel)
+                    .clickable { selectedItem = item }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(5.dp).background(if (category == "EFECTOS") Red else Purple, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(item, color = if (selectedItem == item) White else Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.fillMaxWidth().padding(7.dp).height(32.dp).background(Purple, RoundedCornerShape(6.dp))
+                .clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
+                Text(if (category == "EFECTOS") "ABRIR FX" else "+ AÑADIR", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+        } else {
+            Spacer(Modifier.height(6.dp))
+            categories.forEach { item ->
+                Box(Modifier.fillMaxWidth().height(34.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
+                    .clickable { expanded = true; category = item }, contentAlignment = Alignment.Center) {
+                    Text(item.take(1), color = if (category == item) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
-
 @Composable
 private fun SessionGrid(
     tracks: List<TrackData>,
