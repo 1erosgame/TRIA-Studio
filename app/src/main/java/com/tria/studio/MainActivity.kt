@@ -1,6 +1,9 @@
 package com.tria.studio
 
 import android.os.Bundle
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -51,7 +54,8 @@ private data class TrackData(
     val name: String,
     val muted: Boolean = false,
     val solo: Boolean = false,
-    val parts: List<ClipPart> = listOf(ClipPart())
+    val parts: List<ClipPart> = listOf(ClipPart()),
+    val audioUri: String? = null
 )
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +84,12 @@ private fun TriaApp() {
     var showExportInfo by remember { mutableStateOf(false) }
     var showClipMenu by remember { mutableStateOf(false) }
     var clipToolMessage by remember { mutableStateOf<String?>(null) }
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            tracks = tracks + TrackData(nextTrackId, "Audio importado", audioUri = uri.toString())
+            nextTrackId += 1
+        }
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
@@ -97,12 +107,16 @@ private fun TriaApp() {
                     Spacer(Modifier.width(12.dp))
 
                     Spacer(Modifier.width(12.dp))
+                    Box(Modifier.height(32.dp).background(Raised, RoundedCornerShape(6.dp)).border(1.dp, Stroke, RoundedCornerShape(6.dp)).clickable { showAdd = true }.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                        Text("+ PISTA", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(7.dp))
                     Box {
                         Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
                             Text("⌄", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                         }
                         DropdownMenu(expanded = showProjectMenu, onDismissRequest = { showProjectMenu = false }, modifier = Modifier.background(Raised)) {
-                            DropdownMenuItem(text = { Text("Importar audio", color = White) }, onClick = { showProjectMenu = false; showAdd = true })
+                            DropdownMenuItem(text = { Text("Importar audio…", color = White) }, onClick = { showProjectMenu = false; audioPicker.launch("audio/*") })
                             DropdownMenuItem(text = { Text("Exportar audio", color = White) }, onClick = { showProjectMenu = false; showExportInfo = true })
                             DropdownMenuItem(text = { Text("Opciones del proyecto", color = White) }, onClick = { showProjectMenu = false })
                         }
@@ -183,7 +197,7 @@ private fun TriaApp() {
                                         itemsIndexed(tracks) { index, track ->
                                             Column(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
+                                                    Box(Modifier.width(4.dp).height(22.dp).background(Color(0xFF777777), RoundedCornerShape(1.dp)))
                                                     Spacer(Modifier.width(7.dp))
                                                     Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
@@ -202,8 +216,8 @@ private fun TriaApp() {
                                 if (tracks.isEmpty()) {
                                     TimelineGrid(Modifier.fillMaxSize())
                                     Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                        Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
+                                        Text("Playlist vacía", color = White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                        Text("Usá + PISTA para crear una pista", color = Muted, fontSize = 9.sp)
                                     }
                                 } else {
                                     LazyColumn(Modifier.fillMaxSize()) {
@@ -389,9 +403,9 @@ private fun TriaApp() {
                 AlertDialog(
                     onDismissRequest = { showAdd = false },
                     containerColor = Raised,
-                    title = { Text("Añadir a la playlist", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+                    title = { Text("Crear pista", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold) },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             listOf("Voz / Grabación", "Beat / Audio", "Instrumento", "Drum Machine", "Sample", "Pista vacía").forEachIndexed { index, item ->
                                 Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(9.dp)).clickable {
                                     tracks = tracks + TrackData(nextTrackId, item)
@@ -424,45 +438,41 @@ private fun BrowserPanel(onAdd: (String, String) -> Unit) {
         "EFECTOS" -> listOf("TRIA Tune", "EQ Eight", "Reverb", "Delay", "Compressor", "Noise Reduction")
         else -> listOf("808 Bass", "Deep Kick", "Vocal Chop", "Atmosphere", "Piano Loop", "Guitar Loop")
     }
-    Column(Modifier.width(if (expanded) 126.dp else 34.dp).fillMaxHeight().background(Panel).border(1.dp, Stroke)) {
-        Row(Modifier.fillMaxWidth().height(34.dp).background(Black).clickable { expanded = !expanded }.padding(horizontal = if (expanded) 9.dp else 0.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.Center) {
+    Column(Modifier.width(if (expanded) 118.dp else 32.dp).fillMaxHeight().background(Panel).border(1.dp, Stroke)) {
+        Row(Modifier.fillMaxWidth().height(30.dp).background(Black).clickable { expanded = !expanded }.padding(horizontal = if (expanded) 8.dp else 0.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.Center) {
             if (expanded) {
-                Column(verticalArrangement = Arrangement.Center) {
-                    Text("TRIA", color = White, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
-                    Text("BROWSER", color = Muted, fontSize = 7.sp, letterSpacing = 1.sp)
-                }
+                Text("BIBLIOTECA", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
-            Text(if (expanded) "‹" else "›", color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(if (expanded) "‹" else "›", color = White, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         }
         if (expanded) {
-            categories.forEach { item ->
-                Box(Modifier.fillMaxWidth().height(29.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
-                    .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
-                    .padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                categories.forEach { item ->
+                    Box(Modifier.fillMaxWidth().height(27.dp).background(if (category == item) Color(0xFF292929) else Panel)
+                        .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
+                        .padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+                Divider(color = Stroke, thickness = .7.dp)
+                Text("CONTENIDO", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, top = 7.dp, bottom = 3.dp))
+                items.forEach { item ->
+                    Row(Modifier.fillMaxWidth().height(26.dp).background(if (selectedItem == item) Color(0xFF252525) else Panel)
+                        .clickable { selectedItem = item }.padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(item, color = if (selectedItem == item) White else Muted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Stroke))
-            Text("CONTENIDO", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp, top = 8.dp, bottom = 4.dp))
-            items.forEach { item ->
-                Row(Modifier.fillMaxWidth().height(28.dp).background(if (selectedItem == item) Purple.copy(alpha = .24f) else Panel)
-                    .clickable { selectedItem = item }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(5.dp).background(if (category == "EFECTOS") Red else Purple, CircleShape))
-                    Spacer(Modifier.width(6.dp))
-                    Text(item, color = if (selectedItem == item) White else Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().padding(7.dp).height(32.dp).background(Purple, RoundedCornerShape(6.dp))
-                .clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
-                Text(if (category == "EFECTOS") "ABRIR FX" else "+ AÑADIR", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.fillMaxWidth().padding(6.dp).height(28.dp).background(Color(0xFF292929), RoundedCornerShape(3.dp))
+                .border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
+                Text(if (category == "EFECTOS") "ABRIR FX" else "+ PISTA", color = White, fontSize = 8.sp, fontWeight = FontWeight.Medium)
             }
         } else {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
             categories.forEach { item ->
-                Box(Modifier.fillMaxWidth().height(34.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
+                Box(Modifier.fillMaxWidth().height(31.dp).background(if (category == item) Color(0xFF292929) else Panel)
                     .clickable { expanded = true; category = item }, contentAlignment = Alignment.Center) {
-                    Text(item.take(1), color = if (category == item) White else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(item.take(1), color = if (category == item) White else Muted, fontSize = 9.sp)
                 }
             }
         }
@@ -580,12 +590,12 @@ private fun TrackTimelineRow(
     Box(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke)) {
         TimelineGrid(Modifier.fillMaxSize())
         track.parts.forEachIndexed { partIndex, part ->
-            val accent = if (index % 2 == 0) Red else Blue
+            val accent = Color(0xFF9A9A9A)
             Box(
                 Modifier.offset(x = (part.start * zoom).dp, y = 6.dp)
                     .width((part.width * zoom).coerceAtLeast(60f).dp)
                     .height(52.dp)
-                    .background(accent.copy(alpha = if (track.muted) .12f else .24f), RoundedCornerShape(7.dp))
+                    .background(Color(0xFF353535).copy(alpha = if (track.muted) .45f else .95f), RoundedCornerShape(7.dp))
                     .border(if (selectedPart == partIndex) 2.dp else 1.dp, if (selectedPart == partIndex) White else accent, RoundedCornerShape(7.dp))
                     .clickable { onSelect(partIndex); onOpenOptions() }
                     .pointerInput(track.id, partIndex, zoom) {
@@ -604,10 +614,10 @@ private fun TrackTimelineRow(
                         val detail = kotlin.math.abs(kotlin.math.cos((i * 7 + track.id * 3).toDouble())).toFloat()
                         val h = (0.12f + envelope * 0.72f * (0.45f + detail * 0.55f)) * size.height
                         val x = i * gap + gap * .5f
-                        drawLine(accent, Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .58f).coerceAtLeast(1.2f))
+                        drawLine(Color(0xFFB8B8B8), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .42f).coerceAtLeast(1f))
                     }
                 }
-                Text(if (track.muted) "SILENCIADA" else track.name.uppercase(), color = White.copy(alpha = .8f), fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.TopStart).padding(start = 7.dp, top = 4.dp))
+                Text(if (track.muted) "SILENCIADA" else track.name.uppercase(), color = White.copy(alpha = .8f), fontSize = 7.sp, fontWeight = FontWeight.Medium, modifier = Modifier.align(Alignment.TopStart).padding(start = 7.dp, top = 4.dp))
             }
         }
     }
