@@ -595,8 +595,8 @@ private fun TrackTimelineRow(
                 Modifier.offset(x = (part.start * zoom).dp, y = 6.dp)
                     .width((part.width * zoom).coerceAtLeast(60f).dp)
                     .height(52.dp)
-                    .background(Color(0xFF353535).copy(alpha = if (track.muted) .45f else .95f), RoundedCornerShape(7.dp))
-                    .border(if (selectedPart == partIndex) 2.dp else 1.dp, if (selectedPart == partIndex) White else accent, RoundedCornerShape(7.dp))
+                    .background(Color(0xFF353535).copy(alpha = if (track.muted) .45f else .95f), RoundedCornerShape(2.dp))
+                    .border(if (selectedPart == partIndex) 1.5.dp else .7.dp, if (selectedPart == partIndex) White else Color(0xFF555555), RoundedCornerShape(2.dp))
                     .clickable { onSelect(partIndex); onOpenOptions() }
                     .pointerInput(track.id, partIndex, zoom) {
                         detectDragGestures { change, dragAmount ->
