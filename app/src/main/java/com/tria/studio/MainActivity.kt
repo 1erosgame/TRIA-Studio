@@ -39,15 +39,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private val Black = Color(0xFF050505)
-private val Panel = Color(0xFF101010)
-private val Raised = Color(0xFF1A1A1A)
-private val Stroke = Color(0xFF303030)
-private val White = Color(0xFFF7F7F7)
-private val Muted = Color(0xFF929292)
-private val Red = Color(0xFFA52C35)
-private val Blue = Color(0xFF70417F)
-private val Purple = Color(0xFF70417F)
+private val Black = Color(0xFF171717)
+private val Panel = Color(0xFF353535)
+private val Raised = Color(0xFF353535)
+private val Stroke = Color(0xFF414141)
+private val White = Color(0xFFF2F2F2)
+private val Muted = Color(0xFFA0A0A0)
+private val Red = Color(0xFFE84A3C)
+private val Blue = Color(0xFFF4D35E)
+private val Purple = Color(0xFFFF9B32)
 
 private data class ClipPart(val start: Float = 0f, val width: Float = 300f)
 private data class TrackData(
@@ -126,7 +126,7 @@ private fun TriaApp() {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
-                    Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF242424)).padding(horizontal = 8.dp),
+                    Modifier.fillMaxWidth().height(34.dp).background(Color(0xFF353535)).padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("‹", color = White, fontSize = 34.sp)
@@ -137,12 +137,12 @@ private fun TriaApp() {
                     Spacer(Modifier.width(12.dp))
 
                     Spacer(Modifier.width(12.dp))
-                    Box(Modifier.height(27.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showAdd = true }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.height(27.dp).background(Color(0xFF353535), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showAdd = true }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                         Text("+ PISTA", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(7.dp))
                     Box {
-                        Box(Modifier.size(32.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(32.dp).background(Color(0xFF353535), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
                             Text("⌄", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                         }
                         DropdownMenu(expanded = showProjectMenu, onDismissRequest = { showProjectMenu = false }, modifier = Modifier.background(Raised)) {
@@ -152,7 +152,7 @@ private fun TriaApp() {
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(32.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(32.dp).background(Color(0xFF353535), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
                         Text("♙", color = Muted, fontSize = 21.sp)
                     }
                 }
@@ -227,7 +227,7 @@ private fun TriaApp() {
                                         itemsIndexed(tracks) { index, track ->
                                             Column(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Box(Modifier.width(4.dp).height(22.dp).background(Color(0xFF777777), RoundedCornerShape(1.dp)))
+                                                    Box(Modifier.width(4.dp).height(22.dp).background(Color(0xFFFF9B32), RoundedCornerShape(1.dp)))
                                                     Spacer(Modifier.width(7.dp))
                                                     Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
@@ -276,7 +276,7 @@ private fun TriaApp() {
                 }
 
                     Row(
-                    Modifier.fillMaxWidth().height(54.dp).background(Color(0xFF242424)).border(1.dp, Stroke).padding(horizontal = 6.dp, vertical = 3.dp),
+                    Modifier.fillMaxWidth().height(54.dp).background(Color(0xFF353535)).border(1.dp, Stroke).padding(horizontal = 6.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
@@ -296,7 +296,7 @@ private fun TriaApp() {
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(38.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { playing = false; recording = false; playheadSeconds = 0f }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(38.dp).background(Color(0xFF353535), RoundedCornerShape(3.dp)).border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { playing = false; recording = false; playheadSeconds = 0f }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(15.dp).background(White, RoundedCornerShape(2.dp)))
                     }
                     Spacer(Modifier.width(8.dp))
@@ -528,7 +528,7 @@ private fun BrowserPanel(onAdd: (String, String) -> Unit) {
         if (expanded) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                 categories.forEach { item ->
-                    Box(Modifier.fillMaxWidth().height(27.dp).background(if (category == item) Color(0xFF292929) else Panel)
+                    Box(Modifier.fillMaxWidth().height(27.dp).background(if (category == item) Color(0xFF303030) else Panel)
                         .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
                         .padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
@@ -537,20 +537,20 @@ private fun BrowserPanel(onAdd: (String, String) -> Unit) {
                 Divider(color = Stroke, thickness = .7.dp)
                 Text("CONTENIDO", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, top = 7.dp, bottom = 3.dp))
                 items.forEach { item ->
-                    Row(Modifier.fillMaxWidth().height(26.dp).background(if (selectedItem == item) Color(0xFF252525) else Panel)
+                    Row(Modifier.fillMaxWidth().height(26.dp).background(if (selectedItem == item) Color(0xFF353535) else Panel)
                         .clickable { selectedItem = item }.padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(item, color = if (selectedItem == item) White else Muted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(6.dp).height(28.dp).background(Color(0xFF292929), RoundedCornerShape(3.dp))
+            Box(Modifier.fillMaxWidth().padding(6.dp).height(28.dp).background(Color(0xFF303030), RoundedCornerShape(3.dp))
                 .border(1.dp, Stroke, RoundedCornerShape(3.dp)).clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
                 Text(if (category == "EFECTOS") "ABRIR FX" else "+ PISTA", color = White, fontSize = 8.sp, fontWeight = FontWeight.Medium)
             }
         } else {
             Spacer(Modifier.height(5.dp))
             categories.forEach { item ->
-                Box(Modifier.fillMaxWidth().height(31.dp).background(if (category == item) Color(0xFF292929) else Panel)
+                Box(Modifier.fillMaxWidth().height(31.dp).background(if (category == item) Color(0xFF303030) else Panel)
                     .clickable { expanded = true; category = item }, contentAlignment = Alignment.Center) {
                     Text(item.take(1), color = if (category == item) White else Muted, fontSize = 9.sp)
                 }
@@ -622,7 +622,7 @@ private fun ToolChip(label: String, selected: Boolean = false, red: Boolean = fa
 @Composable
 private fun CompactTransportButton(label: String, active: Boolean = false, onClick: () -> Unit) {
     Box(
-        Modifier.height(24.dp).background(if (active) Color(0xFF51405A) else Color(0xFF303030), RoundedCornerShape(2.dp))
+        Modifier.height(24.dp).background(if (active) Color(0xFF5A3A20) else Color(0xFF353535), RoundedCornerShape(2.dp))
             .border(1.dp, if (active) Purple else Stroke, RoundedCornerShape(2.dp))
             .clickable(onClick = onClick).padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
@@ -682,7 +682,7 @@ private fun TrackTimelineRow(
     Box(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke)) {
         TimelineGrid(Modifier.fillMaxSize())
         track.parts.forEachIndexed { partIndex, part ->
-            val accent = Color(0xFF9A9A9A)
+            val accent = Color(0xFFFF9B32)
             Box(
                 Modifier.offset(x = (part.start * zoom).dp, y = 6.dp)
                     .width((part.width * zoom).coerceAtLeast(60f).dp)
@@ -707,7 +707,7 @@ private fun TrackTimelineRow(
                         val detail = kotlin.math.abs(kotlin.math.cos((i * 7 + track.id * 3).toDouble())).toFloat()
                         val h = (0.12f + envelope * 0.72f * (0.45f + detail * 0.55f)) * size.height
                         val x = i * gap + gap * .5f
-                        drawLine(Color(0xFFB8B8B8), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .42f).coerceAtLeast(1f))
+                        drawLine(Color(0xFFFFC16B), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .42f).coerceAtLeast(1f))
                     }
                     }
                 } else if (track.audioUri != null) {
