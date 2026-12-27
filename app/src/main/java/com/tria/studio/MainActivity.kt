@@ -231,11 +231,6 @@ private fun TriaApp() {
                     }
                 }
 
-                Row(
-                    Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 6.dp, vertical = 3.dp)
-                        .background(Panel, RoundedCornerShape(11.dp)).border(1.dp, Stroke, RoundedCornerShape(11.dp)),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
                     Row(
                     Modifier.fillMaxWidth().height(66.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
