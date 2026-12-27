@@ -178,55 +178,59 @@ private fun TriaApp() {
                             }
                         }
                         Row(Modifier.weight(1f).fillMaxHeight()) {
-                        Column(Modifier.width(112.dp).fillMaxHeight().background(Panel)) {
-                            if (tracks.isEmpty()) {
-                                Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-                            } else {
-                                LazyColumn(Modifier.fillMaxSize()) {
-                                    itemsIndexed(tracks) { index, track ->
-                                        Column(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
-                                                Spacer(Modifier.width(7.dp))
-                                                Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            }
-                                            Spacer(Modifier.height(5.dp))
-                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                TrackMiniButton(if (track.muted) "M̶" else "M", active = track.muted) { tracks = tracks.toMutableList().also { it[index] = track.copy(muted = !track.muted) } }
-                                                TrackMiniButton(if (track.solo) "S●" else "S", active = track.solo) { tracks = tracks.toMutableList().also { it[index] = track.copy(solo = !track.solo) } }
-                                                TrackMiniButton("•••") { menuTrackIndex = index }
+                            Column(Modifier.width(112.dp).fillMaxHeight().background(Panel)) {
+                                if (tracks.isEmpty()) {
+                                    Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) {
+                                        Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                } else {
+                                    LazyColumn(Modifier.fillMaxSize()) {
+                                        itemsIndexed(tracks) { index, track ->
+                                            Column(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
+                                                    Spacer(Modifier.width(7.dp))
+                                                    Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                }
+                                                Spacer(Modifier.height(5.dp))
+                                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    TrackMiniButton(if (track.muted) "M̶" else "M", active = track.muted) { tracks = tracks.toMutableList().also { it[index] = track.copy(muted = !track.muted) } }
+                                                    TrackMiniButton(if (track.solo) "S●" else "S", active = track.solo) { tracks = tracks.toMutableList().also { it[index] = track.copy(solo = !track.solo) } }
+                                                    TrackMiniButton("•••") { menuTrackIndex = index }
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
-                        }
-                        Box(Modifier.weight(1f).fillMaxHeight().background(Black)) {
-                            if (tracks.isEmpty()) {
-                                TimelineGrid(Modifier.fillMaxSize())
-                                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                    Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
-                                }
-                            } else {
-                                LazyColumn(Modifier.fillMaxSize()) {
-                                    itemsIndexed(tracks) { index, track ->
-                                        TrackTimelineRow(track, index, zoom, selectedClip?.takeIf { it.first == index }?.second,
-                                            { partIndex -> selectedClip = index to partIndex },
-                                            { selectedTrack = track.name },
-                                            { partIndex, delta ->
-                                                val current = tracks.getOrNull(index) ?: return@TrackTimelineRow
-                                                val parts = current.parts.toMutableList()
-                                                val part = parts.getOrNull(partIndex) ?: return@TrackTimelineRow
-                                                parts[partIndex] = part.copy(start = (part.start + delta).coerceAtLeast(0f))
-                                                tracks = tracks.toMutableList().also { it[index] = current.copy(parts = parts) }
-                                            })
+                            Box(Modifier.weight(1f).fillMaxHeight().background(Black)) {
+                                if (tracks.isEmpty()) {
+                                    TimelineGrid(Modifier.fillMaxSize())
+                                    Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
+                                    }
+                                } else {
+                                    LazyColumn(Modifier.fillMaxSize()) {
+                                        itemsIndexed(tracks) { index, track ->
+                                            TrackTimelineRow(
+                                                track, index, zoom,
+                                                selectedClip?.takeIf { it.first == index }?.second,
+                                                { partIndex -> selectedClip = index to partIndex },
+                                                { selectedTrack = track.name },
+                                                { partIndex, delta ->
+                                                    val current = tracks.getOrNull(index) ?: return@TrackTimelineRow
+                                                    val parts = current.parts.toMutableList()
+                                                    val part = parts.getOrNull(partIndex) ?: return@TrackTimelineRow
+                                                    parts[partIndex] = part.copy(start = (part.start + delta).coerceAtLeast(0f))
+                                                    tracks = tracks.toMutableList().also { it[index] = current.copy(parts = parts) }
+                                                }
+                                            )
+                                        }
                                     }
                                 }
+                                Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
                             }
-                            Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
-                        }
-                    }
                         }
                     }
                 }
