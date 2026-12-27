@@ -62,6 +62,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        window.decorView.systemUiVisibility = (
+            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
+            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        )
         setContent { TriaApp() }
     }
 }
@@ -92,7 +100,7 @@ private fun TriaApp() {
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
-        Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().background(Black)) {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
@@ -318,7 +326,7 @@ private fun TriaApp() {
                     containerColor = Raised,
                     title = { Text(menuTrack?.name ?: "Opciones de playlist", color = White, fontSize = 16.sp) },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             listOf("Abrir edición", "Duplicar pista", "Eliminar pista").forEachIndexed { option, label ->
                                 Text(label, color = White, fontSize = 13.sp,
                                     modifier = Modifier.fillMaxWidth().clickable {
@@ -345,8 +353,8 @@ private fun TriaApp() {
                     containerColor = Raised,
                     title = { Text(targetTrack?.name ?: "Clip de audio", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            listOf("✂   Cortar audio", "↕   Ganancia", "♫   Tono", "◌   Quitar ruido", "◧   Fade in / Fade out").forEachIndexed { option, label ->
+                        Column(Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("✂   Cortar audio", "↕   Ganancia", "♫   Tono", "◌   Quitar ruido", "◧   Fade in / Fade out", "Eliminar clip", "Eliminar pista completa").forEachIndexed { option, label ->
                                 Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(8.dp)).clickable {
                                     when (option) {
                                         0 -> {
@@ -368,6 +376,22 @@ private fun TriaApp() {
                                         2 -> { clipToolMessage = "El cambio de tono por clip estará disponible cuando conectemos el motor de audio."; showClipMenu = false }
                                         3 -> { clipToolMessage = "La reducción de ruido requiere el procesador de audio; todavía no modifica el sonido."; showClipMenu = false }
                                         4 -> { clipToolMessage = "Los controles de Fade in y Fade out se agregarán al editor de audio."; showClipMenu = false }
+                                        5 -> {
+                                            if (target != null && targetTrack != null && target.second in targetTrack.parts.indices) {
+                                                val parts = targetTrack.parts.toMutableList()
+                                                parts.removeAt(target.second)
+                                                tracks = tracks.toMutableList().also { it[target.first] = targetTrack.copy(parts = parts) }
+                                                selectedClip = null
+                                            }
+                                            showClipMenu = false
+                                        }
+                                        6 -> {
+                                            if (target != null && target.first in tracks.indices) {
+                                                tracks = tracks.toMutableList().also { it.removeAt(target.first) }
+                                                selectedClip = null
+                                            }
+                                            showClipMenu = false
+                                        }
                                     }
                                 }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(label, color = White, fontSize = 13.sp)
