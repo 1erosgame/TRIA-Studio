@@ -150,7 +150,7 @@ private fun TriaApp() {
                                 itemsIndexed(tracks) { index, track ->
                                     Column(
                                         Modifier.fillMaxWidth().height(112.dp).border(.5.dp, Stroke)
-                                            .clickable { selectedTrack = name }.padding(9.dp)
+                                            .clickable { selectedTrack = track.name }.padding(9.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
