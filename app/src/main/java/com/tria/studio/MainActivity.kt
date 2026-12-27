@@ -63,7 +63,7 @@ private data class TrackData(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.decorView.systemUiVisibility = (
             android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
             android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -113,7 +113,16 @@ private fun TriaApp() {
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
-        Column(Modifier.fillMaxSize().background(Black)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Black)) {
+            val baseDensity = LocalDensity.current
+            val adaptiveScale = (maxWidth.value / 914f).coerceIn(0.78f, 1.22f)
+            CompositionLocalProvider(
+                LocalDensity provides androidx.compose.ui.unit.Density(
+                    baseDensity.density * adaptiveScale,
+                    baseDensity.fontScale
+                )
+            ) {
+            Column(Modifier.fillMaxSize().background(Black)) {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
@@ -489,6 +498,7 @@ private fun TriaApp() {
                     },
                     confirmButton = { TextButton(onClick = { showAdd = false }) { Text("Cerrar", color = Red) } }
                 )
+            }
             }
         }
     }
