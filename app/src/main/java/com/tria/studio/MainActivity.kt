@@ -72,6 +72,8 @@ private fun TriaApp() {
     var playing by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
     var tempo by remember { mutableStateOf("120") }
+    var sessionView by remember { mutableStateOf(false) }
+    var selectedSessionClip by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
@@ -119,6 +121,14 @@ private fun TriaApp() {
                     }
                 }
 
+                Row(Modifier.fillMaxWidth().height(38.dp).background(Black).padding(horizontal = 9.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("VISTA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(9.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = true }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("SESIÓN", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                    Spacer(Modifier.width(6.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = false }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("ARREGLO", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                }
+
                 Row(Modifier.fillMaxWidth().height(40.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.width(148.dp).fillMaxHeight().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ToolChip("‹")
@@ -140,69 +150,61 @@ private fun TriaApp() {
                     }
                 }
 
-                Row(Modifier.weight(1f).fillMaxWidth()) {
-                    Column(Modifier.width(148.dp).fillMaxHeight().background(Panel)) {
-                        if (tracks.isEmpty()) {
-                            Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) {
-                                Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            }
-                        } else {
-                            LazyColumn(Modifier.fillMaxSize()) {
-                                itemsIndexed(tracks) { index, track ->
-                                    Column(
-                                        Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke)
-                                            .clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)
-                                    ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
-                                            Spacer(Modifier.width(7.dp))
-                                            Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        }
-                                        Spacer(Modifier.height(5.dp))
-                                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            TrackMiniButton(if (track.muted) "M̶" else "M", active = track.muted) {
-                                                tracks = tracks.toMutableList().also { it[index] = track.copy(muted = !track.muted) }
+                if (sessionView) {
+                    SessionGrid(tracks, selectedSessionClip, { ti, ci ->
+                        selectedSessionClip = ti to ci
+                        selectedClip = ti to ci
+                    }, { ti -> tracks.getOrNull(ti)?.let { selectedTrack = it.name } })
+                } else {
+                    Row(Modifier.weight(1f).fillMaxWidth()) {
+                        Column(Modifier.width(148.dp).fillMaxHeight().background(Panel)) {
+                            if (tracks.isEmpty()) {
+                                Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                            } else {
+                                LazyColumn(Modifier.fillMaxSize()) {
+                                    itemsIndexed(tracks) { index, track ->
+                                        Column(Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
+                                                Spacer(Modifier.width(7.dp))
+                                                Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             }
-                                            TrackMiniButton(if (track.solo) "S●" else "S", active = track.solo) {
-                                                tracks = tracks.toMutableList().also { it[index] = track.copy(solo = !track.solo) }
+                                            Spacer(Modifier.height(5.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                TrackMiniButton(if (track.muted) "M̶" else "M", active = track.muted) { tracks = tracks.toMutableList().also { it[index] = track.copy(muted = !track.muted) } }
+                                                TrackMiniButton(if (track.solo) "S●" else "S", active = track.solo) { tracks = tracks.toMutableList().also { it[index] = track.copy(solo = !track.solo) } }
+                                                TrackMiniButton("•••") { menuTrackIndex = index }
                                             }
-                                            TrackMiniButton("•••") { menuTrackIndex = index }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
-                    Box(Modifier.weight(1f).fillMaxHeight().background(Black)) {
-                        if (tracks.isEmpty()) {
-                            TimelineGrid(Modifier.fillMaxSize())
-                            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
-                            }
-                        } else {
-                            LazyColumn(Modifier.fillMaxSize()) {
-                                itemsIndexed(tracks) { index, track ->
-                                    TrackTimelineRow(
-                                        track = track,
-                                        index = index,
-                                        zoom = zoom,
-                                        selectedPart = selectedClip?.takeIf { it.first == index }?.second,
-                                        onSelect = { partIndex -> selectedClip = index to partIndex },
-                                        onOpen = { selectedTrack = track.name },
-                                        onMove = { partIndex, delta ->
-                                            val currentTrack = tracks.getOrNull(index) ?: return@TrackTimelineRow
-                                            val updated = currentTrack.parts.toMutableList()
-                                            val part = updated.getOrNull(partIndex) ?: return@TrackTimelineRow
-                                            updated[partIndex] = part.copy(start = (part.start + delta).coerceAtLeast(0f))
-                                            tracks = tracks.toMutableList().also { it[index] = currentTrack.copy(parts = updated) }
-                                        }
-                                    )
+                        Box(Modifier.weight(1f).fillMaxHeight().background(Black)) {
+                            if (tracks.isEmpty()) {
+                                TimelineGrid(Modifier.fillMaxSize())
+                                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Playlist vacía", color = White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Usá + para agregar voz, beats o sonidos", color = Muted, fontSize = 10.sp)
+                                }
+                            } else {
+                                LazyColumn(Modifier.fillMaxSize()) {
+                                    itemsIndexed(tracks) { index, track ->
+                                        TrackTimelineRow(track, index, zoom, selectedClip?.takeIf { it.first == index }?.second,
+                                            { partIndex -> selectedClip = index to partIndex },
+                                            { selectedTrack = track.name },
+                                            { partIndex, delta ->
+                                                val current = tracks.getOrNull(index) ?: return@TrackTimelineRow
+                                                val parts = current.parts.toMutableList()
+                                                val part = parts.getOrNull(partIndex) ?: return@TrackTimelineRow
+                                                parts[partIndex] = part.copy(start = (part.start + delta).coerceAtLeast(0f))
+                                                tracks = tracks.toMutableList().also { it[index] = current.copy(parts = parts) }
+                                            })
+                                    }
                                 }
                             }
+                            Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
                         }
-                        // Playhead line like the reference timeline.
-                        Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
                     }
                 }
 
@@ -338,6 +340,60 @@ private fun TriaApp() {
                     },
                     confirmButton = { TextButton(onClick = { showAdd = false }) { Text("Cerrar", color = Red) } }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionGrid(
+    tracks: List<TrackData>,
+    selected: Pair<Int, Int>?,
+    onSelect: (Int, Int) -> Unit,
+    onOpenTrack: (Int) -> Unit
+) {
+    val scenes = 4
+    Row(Modifier.fillMaxWidth().weight(1f).background(Black)) {
+        Column(Modifier.width(48.dp).fillMaxHeight().background(Panel)) {
+            Box(Modifier.fillMaxWidth().height(42.dp).border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("SC", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+            for (scene in 0 until scenes) Box(Modifier.fillMaxWidth().weight(1f).border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text((scene + 1).toString(), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        }
+        if (tracks.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("SESIÓN VACÍA", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Agregá pistas para crear clips y escenas", color = Muted, fontSize = 10.sp)
+                }
+            }
+        } else {
+            Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState())) {
+                tracks.forEachIndexed { ti, track ->
+                    Column(Modifier.width(116.dp).fillMaxHeight()) {
+                        Box(Modifier.fillMaxWidth().height(42.dp).background(Panel).border(.5.dp, Stroke).clickable { onOpenTrack(ti) }.padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(track.name.uppercase(), color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        for (scene in 0 until scenes) {
+                            val exists = scene < track.parts.size
+                            val chosen = selected == (ti to scene)
+                            val accent = if (ti % 2 == 0) Red else Blue
+                            Box(Modifier.weight(1f).fillMaxWidth().padding(3.dp)
+                                .background(if (exists) accent.copy(alpha = if (chosen) .42f else .23f) else Raised.copy(alpha = .55f), RoundedCornerShape(6.dp))
+                                .border(if (chosen) 2.dp else 1.dp, if (chosen) White else if (exists) accent else Stroke, RoundedCornerShape(6.dp))
+                                .clickable { if (exists) onSelect(ti, scene) else onOpenTrack(ti) }, contentAlignment = Alignment.Center) {
+                                if (exists) {
+                                    Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                                        val gap = size.width / 18
+                                        for (i in 0 until 18) {
+                                            val h = (.18f + kotlin.math.abs(kotlin.math.sin((i * 13 + track.id * 5).toDouble())).toFloat() * .72f) * size.height
+                                            val x = i * gap + gap * .5f
+                                            drawLine(accent, Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .55f).coerceAtLeast(1f))
+                                        }
+                                    }
+                                } else Text("+", color = Muted, fontSize = 18.sp)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
