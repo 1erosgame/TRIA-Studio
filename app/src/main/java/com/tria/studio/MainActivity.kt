@@ -1,6 +1,7 @@
 package com.tria.studio
 
 import android.os.Bundle
+import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
@@ -56,6 +57,7 @@ private data class TrackData(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         setContent { TriaApp() }
     }
 }
@@ -80,7 +82,7 @@ private fun TriaApp() {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
-                    Modifier.fillMaxWidth().height(46.dp).background(Panel).padding(horizontal = 13.dp),
+                    Modifier.fillMaxWidth().height(38.dp).background(Panel).padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("‹", color = White, fontSize = 34.sp)
@@ -121,7 +123,7 @@ private fun TriaApp() {
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().height(38.dp).background(Black).padding(horizontal = 9.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(31.dp).background(Black).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("VISTA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(9.dp))
                     Box(Modifier.weight(1f).fillMaxHeight().background(if (sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = true }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("SESIÓN", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
@@ -129,8 +131,8 @@ private fun TriaApp() {
                     Box(Modifier.weight(1f).fillMaxHeight().background(if (!sessionView) Red else Raised, RoundedCornerShape(7.dp)).clickable { sessionView = false }.border(1.dp, Stroke, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) { Text("ARREGLO", color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
                 }
 
-                Row(Modifier.fillMaxWidth().height(40.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.width(148.dp).fillMaxHeight().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth().height(32.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.width(112.dp).fillMaxHeight().padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ToolChip("‹")
                         ToolChip("▦", true)
                         ToolChip("−", false, false) { zoom = (zoom - 0.15f).coerceAtLeast(0.4f) }
@@ -151,19 +153,19 @@ private fun TriaApp() {
                 }
 
                 if (sessionView) {
-                    SessionGrid(tracks, selectedSessionClip, { ti, ci ->
+                    Box(Modifier.weight(1f).fillMaxWidth()) { SessionGrid(tracks, selectedSessionClip, { ti, ci ->
                         selectedSessionClip = ti to ci
                         selectedClip = ti to ci
-                    }, { ti -> tracks.getOrNull(ti)?.let { selectedTrack = it.name } })
+                    }, { ti -> tracks.getOrNull(ti)?.let { selectedTrack = it.name } }) }
                 } else {
                     Row(Modifier.weight(1f).fillMaxWidth()) {
-                        Column(Modifier.width(148.dp).fillMaxHeight().background(Panel)) {
+                        Column(Modifier.width(112.dp).fillMaxHeight().background(Panel)) {
                             if (tracks.isEmpty()) {
                                 Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
                             } else {
                                 LazyColumn(Modifier.fillMaxSize()) {
                                     itemsIndexed(tracks) { index, track ->
-                                        Column(Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
+                                        Column(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke).clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
                                                 Spacer(Modifier.width(7.dp))
@@ -209,7 +211,7 @@ private fun TriaApp() {
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp, vertical = 4.dp)
+                    Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 6.dp, vertical = 3.dp)
                         .background(Panel, RoundedCornerShape(11.dp)).border(1.dp, Stroke, RoundedCornerShape(11.dp)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -228,11 +230,11 @@ private fun TriaApp() {
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().height(100.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 11.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().height(66.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(Modifier.fillMaxWidth().height(38.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().height(27.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("0:00.0", color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
                             Spacer(Modifier.weight(1f))
                             Text("NUEVO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -261,7 +263,7 @@ private fun TriaApp() {
                 }
             } else {
                 // Dedicated track editor screen opens when a track row is tapped.
-                Row(Modifier.fillMaxWidth().height(58.dp).background(Panel).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(44.dp).background(Panel).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.ArrowBack, "Volver", tint = White, modifier = Modifier.clickable { selectedTrack = null })
                     Spacer(Modifier.width(15.dp))
                     Column {
@@ -287,7 +289,7 @@ private fun TriaApp() {
                         TrackMiniButton("FX")
                     }
                 }
-                Row(Modifier.fillMaxWidth().height(72.dp).background(Panel), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Row(Modifier.fillMaxWidth().height(58.dp).background(Panel), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     TransportControls(playing, recording, { playing = false; recording = false }, { recording = !recording; playing = false }, { playing = !playing; recording = false })
                 }
             }
@@ -453,14 +455,14 @@ private fun TrackTimelineRow(
     onMove: (Int, Float) -> Unit
 ) {
     val density = LocalDensity.current.density
-    Box(Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke)) {
+    Box(Modifier.fillMaxWidth().height(64.dp).border(.5.dp, Stroke)) {
         TimelineGrid(Modifier.fillMaxSize())
         track.parts.forEachIndexed { partIndex, part ->
             val accent = if (index % 2 == 0) Red else Blue
             Box(
-                Modifier.offset(x = (part.start * zoom).dp, y = 9.dp)
+                Modifier.offset(x = (part.start * zoom).dp, y = 6.dp)
                     .width((part.width * zoom).coerceAtLeast(60f).dp)
-                    .height(64.dp)
+                    .height(52.dp)
                     .background(accent.copy(alpha = if (track.muted) .12f else .24f), RoundedCornerShape(7.dp))
                     .border(if (selectedPart == partIndex) 2.dp else 1.dp, if (selectedPart == partIndex) White else accent, RoundedCornerShape(7.dp))
                     .clickable { onSelect(partIndex) }
