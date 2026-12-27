@@ -282,8 +282,8 @@ private fun TriaApp() {
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                             CompactTransportButton("TAP") { showBpmDialog = true }
-                            CompactTransportButton("MET") { metronomeEnabled = !metronomeEnabled }
-                            CompactTransportButton("LOOP") { loopEnabled = !loopEnabled }
+                            CompactTransportButton("MET", metronomeEnabled) { metronomeEnabled = !metronomeEnabled }
+                            CompactTransportButton("LOOP", loopEnabled) { loopEnabled = !loopEnabled }
                         }
                     }
                     Spacer(Modifier.width(8.dp))
@@ -608,10 +608,10 @@ private fun ToolChip(label: String, selected: Boolean = false, red: Boolean = fa
 }
 
 @Composable
-private fun CompactTransportButton(label: String, onClick: () -> Unit) {
+private fun CompactTransportButton(label: String, active: Boolean = false, onClick: () -> Unit) {
     Box(
-        Modifier.height(24.dp).background(Color(0xFF303030), RoundedCornerShape(2.dp))
-            .border(1.dp, Stroke, RoundedCornerShape(2.dp))
+        Modifier.height(24.dp).background(if (active) Color(0xFF51405A) else Color(0xFF303030), RoundedCornerShape(2.dp))
+            .border(1.dp, if (active) Purple else Stroke, RoundedCornerShape(2.dp))
             .clickable(onClick = onClick).padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
     ) {
