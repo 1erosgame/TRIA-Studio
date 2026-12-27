@@ -504,6 +504,8 @@ private fun TriaApp() {
     }
 }
 
+}
+
 @Composable
 private fun BrowserPanel(onAdd: (String, String) -> Unit) {
     var category by remember { mutableStateOf("SONIDOS") }
