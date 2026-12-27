@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 private val Black = Color(0xFF050505)
 private val Panel = Color(0xFF101010)
@@ -54,8 +55,9 @@ private data class TrackData(
     val name: String,
     val muted: Boolean = false,
     val solo: Boolean = false,
-    val parts: List<ClipPart> = listOf(ClipPart()),
-    val audioUri: String? = null
+    val parts: List<ClipPart> = emptyList(),
+    val audioUri: String? = null,
+    val hasWaveform: Boolean = false
 )
 
 class MainActivity : ComponentActivity() {
@@ -85,6 +87,14 @@ private fun TriaApp() {
     var menuTrackIndex by remember { mutableStateOf<Int?>(null) }
     var playing by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
+    var playheadSeconds by remember { mutableStateOf(0f) }
+
+    LaunchedEffect(playing, recording) {
+        while (playing || recording) {
+            delay(50)
+            playheadSeconds += 0.05f
+        }
+    }
     var tempo by remember { mutableStateOf("120") }
     var showBpmDialog by remember { mutableStateOf(false) }
     var sessionView by remember { mutableStateOf(false) }
@@ -95,7 +105,7 @@ private fun TriaApp() {
     var clipToolMessage by remember { mutableStateOf<String?>(null) }
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
-            tracks = tracks + TrackData(nextTrackId, "Audio importado", audioUri = uri.toString())
+            tracks = tracks + TrackData(nextTrackId, "Audio importado", parts = listOf(ClipPart()), audioUri = uri.toString())
             nextTrackId += 1
         }
     }
@@ -248,7 +258,7 @@ private fun TriaApp() {
                                         }
                                     }
                                 }
-                                Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
+                                Box(Modifier.align(Alignment.TopStart).offset(x = (playheadSeconds * (76f / 15f)).dp).width(2.dp).fillMaxHeight().background(Red))
                             }
                         }
                     }
@@ -260,7 +270,7 @@ private fun TriaApp() {
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth().height(27.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("0:00.0", color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
+                            Text(String.format(java.util.Locale.US, "%d:%04.1f", (playheadSeconds / 60).toInt(), playheadSeconds % 60f), color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
                             Spacer(Modifier.weight(1f))
                             Box(Modifier.background(Raised, RoundedCornerShape(5.dp)).border(1.dp, Stroke, RoundedCornerShape(5.dp)).clickable { showBpmDialog = true }.padding(horizontal = 9.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                                 Text("$tempo BPM", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -278,7 +288,7 @@ private fun TriaApp() {
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(48.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)).clickable { playing = false; recording = false }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Stroke, RoundedCornerShape(10.dp)).clickable { playing = false; recording = false; playheadSeconds = 0f }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(15.dp).background(White, RoundedCornerShape(2.dp)))
                     }
                     Spacer(Modifier.width(8.dp))
@@ -665,7 +675,8 @@ private fun TrackTimelineRow(
                         }
                     }
             ) {
-                Canvas(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 6.dp)) {
+                if (track.hasWaveform) {
+                    Canvas(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 6.dp)) {
                     val bars = 52
                     val gap = size.width / bars
                     for (i in 0 until bars) {
@@ -675,6 +686,9 @@ private fun TrackTimelineRow(
                         val x = i * gap + gap * .5f
                         drawLine(Color(0xFFB8B8B8), Offset(x, size.height / 2f - h / 2f), Offset(x, size.height / 2f + h / 2f), (gap * .42f).coerceAtLeast(1f))
                     }
+                    }
+                } else if (track.audioUri != null) {
+                    Text("AUDIO IMPORTADO", color = White.copy(alpha = .72f), fontSize = 7.sp, modifier = Modifier.align(Alignment.CenterStart).padding(start = 7.dp))
                 }
                 Text(if (track.muted) "SILENCIADA" else track.name.uppercase(), color = White.copy(alpha = .8f), fontSize = 7.sp, fontWeight = FontWeight.Medium, modifier = Modifier.align(Alignment.TopStart).padding(start = 7.dp, top = 4.dp))
             }
