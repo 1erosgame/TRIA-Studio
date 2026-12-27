@@ -153,12 +153,31 @@ private fun TriaApp() {
                 }
 
                 if (sessionView) {
-                    Box(Modifier.weight(1f).fillMaxWidth()) { SessionGrid(tracks, selectedSessionClip, { ti, ci ->
-                        selectedSessionClip = ti to ci
-                        selectedClip = ti to ci
-                    }, { ti -> tracks.getOrNull(ti)?.let { selectedTrack = it.name } }) }
+                    Row(Modifier.weight(1f).fillMaxWidth()) {
+                        BrowserPanel { category, item ->
+                            if (category == "EFECTOS") {
+                                tracks.lastOrNull()?.let { selectedTrack = it.name }
+                            } else {
+                                tracks = tracks + TrackData(nextTrackId, item)
+                                nextTrackId += 1
+                            }
+                        }
+                        Box(Modifier.weight(1f).fillMaxHeight()) { SessionGrid(tracks, selectedSessionClip, { ti, ci ->
+                            selectedSessionClip = ti to ci
+                            selectedClip = ti to ci
+                        }, { ti -> tracks.getOrNull(ti)?.let { selectedTrack = it.name } }) }
+                    }
                 } else {
                     Row(Modifier.weight(1f).fillMaxWidth()) {
+                        BrowserPanel { category, item ->
+                            if (category == "EFECTOS") {
+                                tracks.lastOrNull()?.let { selectedTrack = it.name }
+                            } else {
+                                tracks = tracks + TrackData(nextTrackId, item)
+                                nextTrackId += 1
+                            }
+                        }
+                        Row(Modifier.weight(1f).fillMaxHeight()) {
                         Column(Modifier.width(112.dp).fillMaxHeight().background(Panel)) {
                             if (tracks.isEmpty()) {
                                 Box(Modifier.fillMaxSize().border(.5.dp, Stroke), contentAlignment = Alignment.Center) { Text("PISTAS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
@@ -206,6 +225,8 @@ private fun TriaApp() {
                                 }
                             }
                             Box(Modifier.align(Alignment.TopStart).padding(start = 1.dp).width(2.dp).fillMaxHeight().background(White.copy(alpha = .85f)))
+                        }
+                    }
                         }
                     }
                 }
@@ -343,6 +364,47 @@ private fun TriaApp() {
                     confirmButton = { TextButton(onClick = { showAdd = false }) { Text("Cerrar", color = Red) } }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BrowserPanel(onAdd: (String, String) -> Unit) {
+    var category by remember { mutableStateOf("SONIDOS") }
+    var selectedItem by remember { mutableStateOf("808 Bass") }
+    val categories = listOf("SONIDOS", "DRUMS", "INSTR.", "EFECTOS")
+    val items = when (category) {
+        "DRUMS" -> listOf("808 Kick", "Deep Snare", "Closed Hat", "Open Hat", "Percussion", "Drum Rack")
+        "INSTR." -> listOf("Analog Synth", "Grand Piano", "Electric Keys", "Bass Synth", "Sampler")
+        "EFECTOS" -> listOf("TRIA Tune", "EQ Eight", "Reverb", "Delay", "Compressor", "Noise Reduction")
+        else -> listOf("808 Bass", "Deep Kick", "Vocal Chop", "Atmosphere", "Piano Loop", "Guitar Loop")
+    }
+    Column(Modifier.width(126.dp).fillMaxHeight().background(Panel).border(1.dp, Stroke)) {
+        Column(Modifier.fillMaxWidth().height(42.dp).background(Black).padding(horizontal = 9.dp), verticalArrangement = Arrangement.Center) {
+            Text("TRIA", color = White, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+            Text("BROWSER", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
+        }
+        categories.forEach { item ->
+            Box(Modifier.fillMaxWidth().height(30.dp).background(if (category == item) Purple.copy(alpha = .28f) else Panel)
+                .clickable { category = item; selectedItem = when (item) { "DRUMS" -> "808 Kick"; "INSTR." -> "Analog Synth"; "EFECTOS" -> "TRIA Tune"; else -> "808 Bass" } }
+                .padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
+                Text(item, color = if (category == item) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Stroke))
+        Text("CONTENIDO", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp, top = 9.dp, bottom = 5.dp))
+        items.forEach { item ->
+            Row(Modifier.fillMaxWidth().height(29.dp).background(if (selectedItem == item) Purple.copy(alpha = .24f) else Panel)
+                .clickable { selectedItem = item }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(5.dp).background(if (category == "EFECTOS") Red else Purple, CircleShape))
+                Spacer(Modifier.width(6.dp))
+                Text(item, color = if (selectedItem == item) White else Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth().padding(7.dp).height(34.dp).background(Purple, RoundedCornerShape(7.dp))
+            .clickable { onAdd(category, selectedItem) }, contentAlignment = Alignment.Center) {
+            Text(if (category == "EFECTOS") "ABRIR FX" else "+ AÑADIR", color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
