@@ -78,6 +78,8 @@ private fun TriaApp() {
     var selectedSessionClip by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var showProjectMenu by remember { mutableStateOf(false) }
     var showExportInfo by remember { mutableStateOf(false) }
+    var showClipMenu by remember { mutableStateOf(false) }
+    var clipToolMessage by remember { mutableStateOf<String?>(null) }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Purple, background = Black, surface = Panel)) {
         Column(Modifier.fillMaxSize().background(Black).statusBarsPadding().navigationBarsPadding()) {
@@ -93,26 +95,7 @@ private fun TriaApp() {
                     Spacer(Modifier.width(22.dp))
                     Text("↷", color = Muted, fontSize = 26.sp)
                     Spacer(Modifier.width(12.dp))
-                    Text("✂", color = if (selectedClip != null) White else Muted, fontSize = 21.sp,
-                        modifier = Modifier.clickable {
-                            val target = selectedClip
-                            if (target != null) {
-                                val (trackIndex, partIndex) = target
-                                if (trackIndex in tracks.indices && partIndex in tracks[trackIndex].parts.indices) {
-                                    val track = tracks[trackIndex]
-                                    val part = track.parts[partIndex]
-                                    if (part.width >= 80f) {
-                                        val half = part.width / 2f
-                                        val updated = track.parts.toMutableList()
-                                        updated.removeAt(partIndex)
-                                        updated.add(partIndex, ClipPart(part.start + half, half))
-                                        updated.add(partIndex, ClipPart(part.start, half))
-                                        tracks = tracks.toMutableList().also { it[trackIndex] = track.copy(parts = updated) }
-                                        selectedClip = trackIndex to partIndex
-                                    }
-                                }
-                            }
-                        })
+
                     Spacer(Modifier.width(12.dp))
                     Box {
                         Box(Modifier.size(40.dp).background(Raised, RoundedCornerShape(9.dp)).border(1.dp, Stroke, RoundedCornerShape(9.dp)).clickable { showProjectMenu = true }, contentAlignment = Alignment.Center) {
@@ -229,6 +212,7 @@ private fun TriaApp() {
                                                 track, index, zoom,
                                                 selectedClip?.takeIf { it.first == index }?.second,
                                                 { partIndex -> selectedClip = index to partIndex },
+                                                { showClipMenu = true },
                                                 { selectedTrack = track.name },
                                                 { partIndex, delta ->
                                                     val current = tracks.getOrNull(index) ?: return@TrackTimelineRow
@@ -340,6 +324,59 @@ private fun TriaApp() {
                         }
                     },
                     confirmButton = { TextButton(onClick = { menuTrackIndex = null }) { Text("Cerrar", color = Red) } }
+                )
+            }
+
+            if (showClipMenu) {
+                val target = selectedClip
+                val targetTrack = target?.first?.let { tracks.getOrNull(it) }
+                val targetPart = target?.let { (ti, pi) -> tracks.getOrNull(ti)?.parts?.getOrNull(pi) }
+                AlertDialog(
+                    onDismissRequest = { showClipMenu = false },
+                    containerColor = Raised,
+                    title = { Text(targetTrack?.name ?: "Clip de audio", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("✂   Cortar audio", "↕   Ganancia", "♫   Tono", "◌   Quitar ruido", "◧   Fade in / Fade out").forEachIndexed { option, label ->
+                                Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(8.dp)).clickable {
+                                    when (option) {
+                                        0 -> {
+                                            if (target != null && targetTrack != null && targetPart != null && targetPart.width >= 80f) {
+                                                val half = targetPart.width / 2f
+                                                val parts = targetTrack.parts.toMutableList()
+                                                parts.removeAt(target.second)
+                                                parts.add(target.second, ClipPart(targetPart.start + half, half))
+                                                parts.add(target.second, ClipPart(targetPart.start, half))
+                                                tracks = tracks.toMutableList().also { it[target.first] = targetTrack.copy(parts = parts) }
+                                                selectedClip = target.first to target.second
+                                                showClipMenu = false
+                                            } else {
+                                                clipToolMessage = "El clip es demasiado corto para dividirlo."
+                                                showClipMenu = false
+                                            }
+                                        }
+                                        1 -> { clipToolMessage = "El control de ganancia por clip estará disponible cuando conectemos el motor de audio."; showClipMenu = false }
+                                        2 -> { clipToolMessage = "El cambio de tono por clip estará disponible cuando conectemos el motor de audio."; showClipMenu = false }
+                                        3 -> { clipToolMessage = "La reducción de ruido requiere el procesador de audio; todavía no modifica el sonido."; showClipMenu = false }
+                                        4 -> { clipToolMessage = "Los controles de Fade in y Fade out se agregarán al editor de audio."; showClipMenu = false }
+                                    }
+                                }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(label, color = White, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showClipMenu = false }) { Text("Cerrar", color = Red) } }
+                )
+            }
+
+            if (clipToolMessage != null) {
+                AlertDialog(
+                    onDismissRequest = { clipToolMessage = null },
+                    containerColor = Raised,
+                    title = { Text("Herramienta de clip", color = White) },
+                    text = { Text(clipToolMessage ?: "", color = Muted) },
+                    confirmButton = { TextButton(onClick = { clipToolMessage = null }) { Text("Entendido", color = Red) } }
                 )
             }
 
@@ -540,6 +577,7 @@ private fun TrackTimelineRow(
     zoom: Float,
     selectedPart: Int?,
     onSelect: (Int) -> Unit,
+    onOpenOptions: () -> Unit,
     onOpen: () -> Unit,
     onMove: (Int, Float) -> Unit
 ) {
@@ -554,7 +592,7 @@ private fun TrackTimelineRow(
                     .height(52.dp)
                     .background(accent.copy(alpha = if (track.muted) .12f else .24f), RoundedCornerShape(7.dp))
                     .border(if (selectedPart == partIndex) 2.dp else 1.dp, if (selectedPart == partIndex) White else accent, RoundedCornerShape(7.dp))
-                    .clickable { onSelect(partIndex) }
+                    .clickable { onSelect(partIndex); onOpenOptions() }
                     .pointerInput(track.id, partIndex, zoom) {
                         detectDragGestures { change, dragAmount ->
                             change.consumeAllChanges()
