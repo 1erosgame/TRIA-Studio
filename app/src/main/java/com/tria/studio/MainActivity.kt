@@ -68,6 +68,7 @@ private fun TriaApp() {
     var zoom by remember { mutableStateOf(1f) }
     var selectedTrack by remember { mutableStateOf<String?>(null) }
     var showAdd by remember { mutableStateOf(false) }
+    var menuTrackIndex by remember { mutableStateOf<Int?>(null) }
     var playing by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
     var tempo by remember { mutableStateOf("120") }
@@ -77,7 +78,7 @@ private fun TriaApp() {
             if (selectedTrack == null) {
                 // Main playlist screen: mobile DAW layout based on the supplied reference.
                 Row(
-                    Modifier.fillMaxWidth().height(54.dp).background(Panel).padding(horizontal = 13.dp),
+                    Modifier.fillMaxWidth().height(46.dp).background(Panel).padding(horizontal = 13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("‹", color = White, fontSize = 34.sp)
@@ -107,7 +108,7 @@ private fun TriaApp() {
                             }
                         })
                     Spacer(Modifier.width(12.dp))
-                    Text("⋮", color = Muted, fontSize = 24.sp)
+                    Text("⋮", color = Muted, fontSize = 24.sp, modifier = Modifier.clickable { menuTrackIndex = selectedClip?.first ?: tracks.indices.firstOrNull() })
                     Spacer(Modifier.width(16.dp))
                     Box(Modifier.height(40.dp).background(Red, RoundedCornerShape(10.dp)).clickable { }.padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
                         Text("Exportar", color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -118,7 +119,7 @@ private fun TriaApp() {
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().height(49.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(40.dp).background(Panel), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.width(148.dp).fillMaxHeight().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ToolChip("‹")
                         ToolChip("▦", true)
@@ -149,15 +150,15 @@ private fun TriaApp() {
                             LazyColumn(Modifier.fillMaxSize()) {
                                 itemsIndexed(tracks) { index, track ->
                                     Column(
-                                        Modifier.fillMaxWidth().height(112.dp).border(.5.dp, Stroke)
-                                            .clickable { selectedTrack = track.name }.padding(9.dp)
+                                        Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke)
+                                            .clickable { selectedTrack = track.name }.padding(horizontal = 7.dp, vertical = 6.dp)
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Box(Modifier.width(4.dp).height(22.dp).background(if (index % 2 == 0) Red else Blue, RoundedCornerShape(3.dp)))
                                             Spacer(Modifier.width(7.dp))
                                             Text(track.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
-                                        Spacer(Modifier.height(10.dp))
+                                        Spacer(Modifier.height(5.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             TrackMiniButton(if (track.muted) "M̶" else "M", active = track.muted) {
                                                 tracks = tracks.toMutableList().also { it[index] = track.copy(muted = !track.muted) }
@@ -165,7 +166,7 @@ private fun TriaApp() {
                                             TrackMiniButton(if (track.solo) "S●" else "S", active = track.solo) {
                                                 tracks = tracks.toMutableList().also { it[index] = track.copy(solo = !track.solo) }
                                             }
-                                            TrackMiniButton("•••")
+                                            TrackMiniButton("•••") { menuTrackIndex = index }
                                         }
                                     }
                                 }
@@ -190,10 +191,11 @@ private fun TriaApp() {
                                         onSelect = { partIndex -> selectedClip = index to partIndex },
                                         onOpen = { selectedTrack = track.name },
                                         onMove = { partIndex, delta ->
-                                            val updated = track.parts.toMutableList()
-                                            val part = updated[partIndex]
+                                            val currentTrack = tracks.getOrNull(index) ?: return@TrackTimelineRow
+                                            val updated = currentTrack.parts.toMutableList()
+                                            val part = updated.getOrNull(partIndex) ?: return@TrackTimelineRow
                                             updated[partIndex] = part.copy(start = (part.start + delta).coerceAtLeast(0f))
-                                            tracks = tracks.toMutableList().also { it[index] = track.copy(parts = updated) }
+                                            tracks = tracks.toMutableList().also { it[index] = currentTrack.copy(parts = updated) }
                                         }
                                     )
                                 }
@@ -205,11 +207,11 @@ private fun TriaApp() {
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 11.dp, vertical = 6.dp)
+                    Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp, vertical = 4.dp)
                         .background(Panel, RoundedCornerShape(11.dp)).border(1.dp, Stroke, RoundedCornerShape(11.dp)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(Modifier.weight(1f).fillMaxHeight().clickable { showAdd = true }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).fillMaxHeight().clickable { showAdd = true }.padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Add, null, tint = Muted, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(7.dp))
                         Text("Añadir pista o grupo", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -224,12 +226,12 @@ private fun TriaApp() {
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().height(130.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 11.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().height(100.dp).background(Panel).border(1.dp, Stroke).padding(horizontal = 11.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Row(Modifier.fillMaxWidth().height(51.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("0:00.0", color = White, fontSize = 25.sp, fontWeight = FontWeight.Light)
+                        Row(Modifier.fillMaxWidth().height(38.dp).background(Black, RoundedCornerShape(7.dp)).border(1.dp, Stroke, RoundedCornerShape(7.dp)).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("0:00.0", color = White, fontSize = 20.sp, fontWeight = FontWeight.Light)
                             Spacer(Modifier.weight(1f))
                             Text("NUEVO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
@@ -286,6 +288,32 @@ private fun TriaApp() {
                 Row(Modifier.fillMaxWidth().height(72.dp).background(Panel), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                     TransportControls(playing, recording, { playing = false; recording = false }, { recording = !recording; playing = false }, { playing = !playing; recording = false })
                 }
+            }
+
+            if (menuTrackIndex != null) {
+                val menuIndex = menuTrackIndex!!
+                val menuTrack = tracks.getOrNull(menuIndex)
+                AlertDialog(
+                    onDismissRequest = { menuTrackIndex = null },
+                    containerColor = Raised,
+                    title = { Text(menuTrack?.name ?: "Opciones de playlist", color = White, fontSize = 16.sp) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("Abrir edición", "Duplicar pista", "Eliminar pista").forEachIndexed { option, label ->
+                                Text(label, color = White, fontSize = 13.sp,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        when (option) {
+                                            0 -> menuTrack?.let { selectedTrack = it.name }
+                                            1 -> menuTrack?.let { tracks = tracks + it.copy(id = nextTrackId, name = it.name + " copia"); nextTrackId += 1 }
+                                            2 -> if (menuIndex in tracks.indices) tracks = tracks.toMutableList().also { it.removeAt(menuIndex) }
+                                        }
+                                        menuTrackIndex = null
+                                    }.padding(vertical = 10.dp, horizontal = 6.dp))
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { menuTrackIndex = null }) { Text("Cerrar", color = Red) } }
+                )
             }
 
             if (showAdd) {
@@ -369,14 +397,14 @@ private fun TrackTimelineRow(
     onMove: (Int, Float) -> Unit
 ) {
     val density = LocalDensity.current.density
-    Box(Modifier.fillMaxWidth().height(112.dp).border(.5.dp, Stroke).clickable { onOpen() }) {
+    Box(Modifier.fillMaxWidth().height(82.dp).border(.5.dp, Stroke)) {
         TimelineGrid(Modifier.fillMaxSize())
         track.parts.forEachIndexed { partIndex, part ->
             val accent = if (index % 2 == 0) Red else Blue
             Box(
-                Modifier.offset(x = (part.start * zoom).dp, y = 13.dp)
+                Modifier.offset(x = (part.start * zoom).dp, y = 9.dp)
                     .width((part.width * zoom).coerceAtLeast(60f).dp)
-                    .height(84.dp)
+                    .height(64.dp)
                     .background(accent.copy(alpha = if (track.muted) .12f else .24f), RoundedCornerShape(7.dp))
                     .border(if (selectedPart == partIndex) 2.dp else 1.dp, if (selectedPart == partIndex) White else accent, RoundedCornerShape(7.dp))
                     .clickable { onSelect(partIndex) }
@@ -388,7 +416,7 @@ private fun TrackTimelineRow(
                         }
                     }
             ) {
-                Canvas(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 8.dp)) {
+                Canvas(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 6.dp)) {
                     val bars = 52
                     val gap = size.width / bars
                     for (i in 0 until bars) {
